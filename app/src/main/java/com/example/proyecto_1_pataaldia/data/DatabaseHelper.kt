@@ -377,6 +377,51 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
         return citas
     }
 
+    /**
+     * READ (filtrada): consulta en SQLite aplicando simultáneamente búsqueda parcial
+     * insensible a mayúsculas/minúsculas (en motivo o veterinaria) y filtro por categoría.
+     */
+    fun obtenerCitasFiltradas(textoBusqueda: String, categoria: String): List<Cita> {
+        val citas = mutableListOf<Cita>()
+        val condiciones = mutableListOf<String>()
+        val argumentos = mutableListOf<String>()
+
+        val textoLimpio = textoBusqueda.trim()
+        if (textoLimpio.isNotEmpty()) {
+            condiciones.add("(LOWER($COL_CITA_MOTIVO) LIKE ? OR LOWER($COL_CITA_VETERINARIA) LIKE ?)")
+            val patron = "%${textoLimpio.lowercase(java.util.Locale.getDefault())}%"
+            argumentos.add(patron)
+            argumentos.add(patron)
+        }
+
+        if (categoria.isNotBlank() && categoria != "Todas") {
+            condiciones.add("$COL_CITA_CATEGORIA = ?")
+            argumentos.add(categoria)
+        }
+
+        val selection = if (condiciones.isEmpty()) null else condiciones.joinToString(" AND ")
+        val selectionArgs = if (argumentos.isEmpty()) null else argumentos.toTypedArray()
+
+        try {
+            readableDatabase.query(
+                TABLE_CITAS,
+                null,
+                selection,
+                selectionArgs,
+                null,
+                null,
+                "$COL_CITA_FECHA_HORA ASC"
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    citas.add(cursor.aCita())
+                }
+            }
+        } catch (e: SQLException) {
+            Log.e(tagCitas, "Error al consultar las citas filtradas", e)
+        }
+        return citas
+    }
+
     /** READ (detalle): devuelve la cita con ese id, o null si no existe o hubo un error. */
     fun obtenerCitaPorId(id: Int): Cita? {
         return try {

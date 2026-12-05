@@ -74,6 +74,22 @@
                     style="@style/Widget.PataAlDia.DetailLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:text="Categoría"
+                    android:textColor="@color/citas_main" />
+
+                <TextView
+                    android:id="@+id/tvDetalleCitaCategoria"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:textColor="@color/pata_text_primary"
+                    android:textSize="16sp"
+                    tools:text="Control" />
+
+                <TextView
+                    style="@style/Widget.PataAlDia.DetailLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:text="Veterinaria"
                     android:textColor="@color/citas_main" />
 
@@ -136,6 +152,22 @@
                             tools:text="10:30 AM" />
                     </LinearLayout>
                 </LinearLayout>
+
+                <TextView
+                    style="@style/Widget.PataAlDia.DetailLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ubicación GPS"
+                    android:textColor="@color/citas_main" />
+
+                <TextView
+                    android:id="@+id/tvDetalleCitaUbicacion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:textColor="@color/pata_text_primary"
+                    android:textSize="16sp"
+                    tools:text="Latitud: 9.928069, Longitud: -84.090725" />
 
                 <TextView
                     style="@style/Widget.PataAlDia.DetailLabel"

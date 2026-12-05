@@ -1,19 +1,32 @@
 package com.example.proyecto_1_pataaldia.utils
 
+import android.annotation.SuppressLint
 import android.app.DatePickerDialog
 import android.content.Context
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.AutoCompleteTextView
 import android.widget.EditText
 import android.widget.NumberPicker
 import androidx.appcompat.app.AlertDialog
 import com.example.proyecto_1_pataaldia.R
 import com.example.proyecto_1_pataaldia.data.DatabaseHelper
+import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputLayout
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+
+/** Categorías disponibles para clasificar una cita veterinaria. */
+val CATEGORIAS_CITA = listOf("Control", "Vacunación", "Emergencia")
 
 /** Formato en que se guarda la fecha y hora de la cita en SQLite (se ordena bien como texto). */
 private const val FORMATO_FECHA_HORA_BD = "yyyy-MM-dd HH:mm"
@@ -31,7 +44,141 @@ private const val INTERVALO_SUGERENCIA_MINUTOS = 30
 /** Cantidad máxima de horarios que se revisan al buscar uno libre (48 × 30 min = 24 horas). */
 private const val MAX_INTENTOS_SUGERENCIA = 48
 
+/** Tiempo máximo de espera (ms) por una lectura activa de GPS antes de recurrir a la última conocida. */
+private const val TIMEOUT_GPS_MS = 8000L
+
 private fun formato(patron: String) = SimpleDateFormat(patron, Locale.US).apply { isLenient = false }
+
+// ---------------------------------------------------------------------------------------------
+// Categorías y formato de ubicación GPS
+// ---------------------------------------------------------------------------------------------
+
+/** Configura el menú desplegable de categorías de cita y opcionalmente precarga un valor inicial. */
+fun AutoCompleteTextView.configurarSelectorCategoriaCita(valorInicial: String? = null) {
+    val adaptador = ArrayAdapter(context, android.R.layout.simple_dropdown_item_1line, CATEGORIAS_CITA)
+    setAdapter(adaptador)
+    if (!valorInicial.isNullOrBlank()) {
+        setText(valorInicial, false)
+    }
+}
+
+/** Formatea las coordenadas GPS para mostrarlas en los formularios de citas. */
+fun formatearCoordenadasCita(latitud: Double?, longitud: Double?): String {
+    return if (latitud != null && longitud != null) {
+        String.format(Locale.US, "Lat: %.6f, Lon: %.6f", latitud, longitud)
+    } else {
+        "Ubicación: No registrada"
+    }
+}
+
+/**
+ * Solicita una lectura real de ubicación usando [LocationManager] nativo (GPS y/o Red),
+ * con respaldo automático a [LocationManager.getLastKnownLocation] tras el timeout.
+ * Debe llamarse únicamente después de verificar permisos de ubicación en tiempo de ejecución.
+ *
+ * @return función de limpieza para cancelar escuchas pendientes (llamar en `onDestroy`).
+ */
+@SuppressLint("MissingPermission")
+fun obtenerUbicacionGpsActual(
+    context: Context,
+    anchorView: View,
+    onCoordenadasObtenidas: (Double, Double) -> Unit
+): () -> Unit {
+    val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+    val gpsHabilitado = runCatching {
+        locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+    }.getOrDefault(false)
+    val redHabilitada = runCatching {
+        locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+    }.getOrDefault(false)
+
+    if (!gpsHabilitado && !redHabilitada) {
+        Snackbar.make(
+            anchorView,
+            "El GPS y la ubicación por red están desactivados. Actívalos en el dispositivo.",
+            Snackbar.LENGTH_LONG
+        ).show()
+        return {}
+    }
+
+    Snackbar.make(anchorView, "Obteniendo ubicación GPS...", Snackbar.LENGTH_SHORT).show()
+
+    val handler = Handler(Looper.getMainLooper())
+    var finalizado = false
+
+    lateinit var listener: LocationListener
+    lateinit var timeoutRunnable: Runnable
+
+    val cancelar = {
+        if (!finalizado) {
+            finalizado = true
+            handler.removeCallbacks(timeoutRunnable)
+            runCatching { locationManager.removeUpdates(listener) }
+        }
+    }
+
+    val entregarUbicacion: (Location) -> Unit = { location ->
+        cancelar()
+        onCoordenadasObtenidas(location.latitude, location.longitude)
+        Snackbar.make(anchorView, "Ubicación GPS obtenida correctamente", Snackbar.LENGTH_SHORT).show()
+    }
+
+    listener = object : LocationListener {
+        override fun onLocationChanged(location: Location) {
+            if (!finalizado) {
+                entregarUbicacion(location)
+            }
+        }
+    }
+
+    timeoutRunnable = Runnable {
+        if (finalizado) return@Runnable
+        val ultimaGps = if (gpsHabilitado) {
+            runCatching { locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER) }.getOrNull()
+        } else null
+        val ultimaRed = if (redHabilitada) {
+            runCatching { locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER) }.getOrNull()
+        } else null
+        val respaldo = ultimaGps ?: ultimaRed
+
+        if (respaldo != null) {
+            entregarUbicacion(respaldo)
+        } else {
+            cancelar()
+            Snackbar.make(
+                anchorView,
+                "No se pudo obtener la ubicación GPS. Intenta de nuevo en un lugar despejado.",
+                Snackbar.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    if (gpsHabilitado) {
+        runCatching {
+            locationManager.requestLocationUpdates(
+                LocationManager.GPS_PROVIDER,
+                0L,
+                0f,
+                listener,
+                Looper.getMainLooper()
+            )
+        }
+    }
+    if (redHabilitada) {
+        runCatching {
+            locationManager.requestLocationUpdates(
+                LocationManager.NETWORK_PROVIDER,
+                0L,
+                0f,
+                listener,
+                Looper.getMainLooper()
+            )
+        }
+    }
+
+    handler.postDelayed(timeoutRunnable, TIMEOUT_GPS_MS)
+    return cancelar
+}
 
 // ---------------------------------------------------------------------------------------------
 // Conversión entre el formato de la base de datos y el de la pantalla
@@ -196,21 +343,25 @@ fun EditText.configurarSelectorHoraCita() {
 // ---------------------------------------------------------------------------------------------
 
 /**
- * Valida los campos obligatorios del formulario de citas (motivo, veterinaria, fecha y hora).
+ * Valida los campos obligatorios del formulario de citas (motivo, categoría, veterinaria, fecha y hora).
  * Marca con error los que estén vacíos y devuelve true solo si todos están completos.
  */
 fun validarCamposCita(
     tilMotivo: TextInputLayout,
     tilVeterinaria: TextInputLayout,
     tilFecha: TextInputLayout,
-    tilHora: TextInputLayout
+    tilHora: TextInputLayout,
+    tilCategoria: TextInputLayout? = null
 ): Boolean {
-    val campos = listOf(
-        tilMotivo to "El motivo de la cita es obligatorio",
-        tilVeterinaria to "La veterinaria es obligatoria",
-        tilFecha to "La fecha es obligatoria",
-        tilHora to "La hora es obligatoria"
-    )
+    val campos = buildList {
+        add(tilMotivo to "El motivo de la cita es obligatorio")
+        if (tilCategoria != null) {
+            add(tilCategoria to "La categoría de la cita es obligatoria")
+        }
+        add(tilVeterinaria to "La veterinaria es obligatoria")
+        add(tilFecha to "La fecha es obligatoria")
+        add(tilHora to "La hora es obligatoria")
+    }
 
     var valido = true
     for ((campo, mensaje) in campos) {

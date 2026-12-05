@@ -75,6 +75,27 @@
                     android:textColor="@color/pata_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- Selector de categoría -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilCategoriaCita"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="Categoría de la cita"
+                android:textColorHint="@color/pata_text_hint"
+                app:boxStrokeColor="@color/citas_main"
+                app:errorEnabled="true"
+                app:hintTextColor="@color/citas_main">
+
+                <AutoCompleteTextView
+                    android:id="@+id/actvCategoriaCita"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="none"
+                    android:textColor="@color/pata_text_primary" />
+            </com.google.android.material.textfield.TextInputLayout>
+
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilVeterinariaCita"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
@@ -153,6 +174,42 @@
                         android:inputType="none"
                         android:textColor="@color/pata_text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+
+            <!-- Sección de ubicación GPS -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@color/citas_light"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    style="@style/Widget.PataAlDia.DetailLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ubicación GPS de la clínica (opcional)"
+                    android:textColor="@color/citas_dark" />
+
+                <TextView
+                    android:id="@+id/tvCoordenadasCita"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="12dp"
+                    android:text="Ubicación: No registrada"
+                    android:textColor="@color/pata_text_secondary"
+                    android:textSize="14sp" />
+
+                <Button
+                    android:id="@+id/btnObtenerGpsCita"
+                    style="@style/Widget.PataAlDia.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Obtener ubicación GPS de la clínica"
+                    android:textColor="@color/citas_main"
+                    app:strokeColor="@color/citas_main" />
             </LinearLayout>
 
             <Button
