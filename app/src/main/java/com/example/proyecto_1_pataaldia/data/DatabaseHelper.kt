@@ -20,7 +20,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
 
     companion object {
         private const val DATABASE_NAME = "PataAlDia.db"
-        private const val DATABASE_VERSION = 1
+        private const val DATABASE_VERSION = 2
 
         // Tabla Mascotas
         const val TABLE_MASCOTAS = "Mascotas"
@@ -30,6 +30,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
         const val COL_MASCOTA_EDAD = "edad"
         const val COL_MASCOTA_PESO = "peso"
         const val COL_MASCOTA_NOTAS = "notas"
+        const val COL_MASCOTA_FOTO_URI = "foto_uri"
 
         // Tabla Vacunas
         const val TABLE_VACUNAS = "Vacunas"
@@ -37,6 +38,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
         const val COL_VACUNA_NOMBRE = "nombre_vacuna"
         const val COL_VACUNA_FECHA = "fecha_aplicacion"
         const val COL_VACUNA_NOTAS = "notas"
+        const val COL_VACUNA_CATEGORIA = "categoria"
 
         // Tabla Citas
         const val TABLE_CITAS = "Citas"
@@ -44,6 +46,9 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
         const val COL_CITA_MOTIVO = "motivo"
         const val COL_CITA_FECHA_HORA = "fecha_hora"
         const val COL_CITA_VETERINARIA = "veterinaria"
+        const val COL_CITA_CATEGORIA = "categoria"
+        const val COL_CITA_LATITUD = "latitud"
+        const val COL_CITA_LONGITUD = "longitud"
     }
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -54,7 +59,8 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
                 $COL_MASCOTA_ESPECIE TEXT NOT NULL,
                 $COL_MASCOTA_EDAD INTEGER,
                 $COL_MASCOTA_PESO REAL,
-                $COL_MASCOTA_NOTAS TEXT
+                $COL_MASCOTA_NOTAS TEXT,
+                $COL_MASCOTA_FOTO_URI TEXT
             )
         """.trimIndent()
 
@@ -63,7 +69,8 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
                 $COL_VACUNA_ID INTEGER PRIMARY KEY AUTOINCREMENT,
                 $COL_VACUNA_NOMBRE TEXT NOT NULL,
                 $COL_VACUNA_FECHA TEXT NOT NULL,
-                $COL_VACUNA_NOTAS TEXT
+                $COL_VACUNA_NOTAS TEXT,
+                $COL_VACUNA_CATEGORIA TEXT NOT NULL DEFAULT 'Vacuna'
             )
         """.trimIndent()
 
@@ -72,7 +79,10 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
                 $COL_CITA_ID INTEGER PRIMARY KEY AUTOINCREMENT,
                 $COL_CITA_MOTIVO TEXT NOT NULL,
                 $COL_CITA_FECHA_HORA TEXT NOT NULL,
-                $COL_CITA_VETERINARIA TEXT NOT NULL
+                $COL_CITA_VETERINARIA TEXT NOT NULL,
+                $COL_CITA_CATEGORIA TEXT NOT NULL DEFAULT 'Control',
+                $COL_CITA_LATITUD REAL,
+                $COL_CITA_LONGITUD REAL
             )
         """.trimIndent()
 
@@ -103,6 +113,11 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
             put(COL_MASCOTA_EDAD, mascota.edad)
             put(COL_MASCOTA_PESO, mascota.peso)
             put(COL_MASCOTA_NOTAS, mascota.notas)
+            if (mascota.fotoUri != null) {
+                put(COL_MASCOTA_FOTO_URI, mascota.fotoUri)
+            } else {
+                putNull(COL_MASCOTA_FOTO_URI)
+            }
         }
         val resultado = db.insert(TABLE_MASCOTAS, null, values)
         db.close()
@@ -126,6 +141,8 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
                 val edad = cursor.getInt(cursor.getColumnIndexOrThrow(COL_MASCOTA_EDAD))
                 val peso = cursor.getDouble(cursor.getColumnIndexOrThrow(COL_MASCOTA_PESO))
                 val notas = cursor.getString(cursor.getColumnIndexOrThrow(COL_MASCOTA_NOTAS)) ?: ""
+                val idxFoto = cursor.getColumnIndexOrThrow(COL_MASCOTA_FOTO_URI)
+                val fotoUri = if (cursor.isNull(idxFoto)) null else cursor.getString(idxFoto)
 
                 val mascota = Mascota(
                     id = id,
@@ -133,7 +150,8 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
                     especie = especie,
                     edad = edad,
                     peso = peso,
-                    notas = notas
+                    notas = notas,
+                    fotoUri = fotoUri
                 )
                 listaMascotas.add(mascota)
             } while (cursor.moveToNext())
@@ -168,6 +186,8 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
             val edad = cursor.getInt(cursor.getColumnIndexOrThrow(COL_MASCOTA_EDAD))
             val peso = cursor.getDouble(cursor.getColumnIndexOrThrow(COL_MASCOTA_PESO))
             val notas = cursor.getString(cursor.getColumnIndexOrThrow(COL_MASCOTA_NOTAS)) ?: ""
+            val idxFoto = cursor.getColumnIndexOrThrow(COL_MASCOTA_FOTO_URI)
+            val fotoUri = if (cursor.isNull(idxFoto)) null else cursor.getString(idxFoto)
 
             mascota = Mascota(
                 id = mascotaId,
@@ -175,7 +195,8 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
                 especie = especie,
                 edad = edad,
                 peso = peso,
-                notas = notas
+                notas = notas,
+                fotoUri = fotoUri
             )
         }
         cursor.close()
@@ -196,6 +217,11 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
             put(COL_MASCOTA_EDAD, mascota.edad)
             put(COL_MASCOTA_PESO, mascota.peso)
             put(COL_MASCOTA_NOTAS, mascota.notas)
+            if (mascota.fotoUri != null) {
+                put(COL_MASCOTA_FOTO_URI, mascota.fotoUri)
+            } else {
+                putNull(COL_MASCOTA_FOTO_URI)
+            }
         }
         val filasAfectadas = db.update(
             TABLE_MASCOTAS,
@@ -234,6 +260,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
                 put(COL_VACUNA_NOMBRE, vacuna.nombre)
                 put(COL_VACUNA_FECHA, vacuna.fechaAplicacion)
                 put(COL_VACUNA_NOTAS, vacuna.notas)
+                put(COL_VACUNA_CATEGORIA, vacuna.categoria)
             }
             writableDatabase.insertOrThrow(TABLE_VACUNAS, null, valores)
         } catch (e: SQLException) {
@@ -281,6 +308,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
                 put(COL_VACUNA_NOMBRE, vacuna.nombre)
                 put(COL_VACUNA_FECHA, vacuna.fechaAplicacion)
                 put(COL_VACUNA_NOTAS, vacuna.notas)
+                put(COL_VACUNA_CATEGORIA, vacuna.categoria)
             }
             writableDatabase.update(
                 TABLE_VACUNAS, valores, "$COL_VACUNA_ID = ?", arrayOf(vacuna.id.toString())
@@ -306,7 +334,8 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
         id = getInt(getColumnIndexOrThrow(COL_VACUNA_ID)),
         nombre = getString(getColumnIndexOrThrow(COL_VACUNA_NOMBRE)),
         fechaAplicacion = getString(getColumnIndexOrThrow(COL_VACUNA_FECHA)),
-        notas = getString(getColumnIndexOrThrow(COL_VACUNA_NOTAS)) ?: ""
+        notas = getString(getColumnIndexOrThrow(COL_VACUNA_NOTAS)) ?: "",
+        categoria = getString(getColumnIndexOrThrow(COL_VACUNA_CATEGORIA)) ?: "Vacuna"
     )
 
     // CRUD Citas
@@ -320,6 +349,9 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
                 put(COL_CITA_MOTIVO, cita.motivo)
                 put(COL_CITA_FECHA_HORA, cita.fechaHora)
                 put(COL_CITA_VETERINARIA, cita.veterinaria)
+                put(COL_CITA_CATEGORIA, cita.categoria)
+                if (cita.latitud != null) put(COL_CITA_LATITUD, cita.latitud) else putNull(COL_CITA_LATITUD)
+                if (cita.longitud != null) put(COL_CITA_LONGITUD, cita.longitud) else putNull(COL_CITA_LONGITUD)
             }
             writableDatabase.insertOrThrow(TABLE_CITAS, null, valores)
         } catch (e: SQLException) {
@@ -367,6 +399,9 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
                 put(COL_CITA_MOTIVO, cita.motivo)
                 put(COL_CITA_FECHA_HORA, cita.fechaHora)
                 put(COL_CITA_VETERINARIA, cita.veterinaria)
+                put(COL_CITA_CATEGORIA, cita.categoria)
+                if (cita.latitud != null) put(COL_CITA_LATITUD, cita.latitud) else putNull(COL_CITA_LATITUD)
+                if (cita.longitud != null) put(COL_CITA_LONGITUD, cita.longitud) else putNull(COL_CITA_LONGITUD)
             }
             writableDatabase.update(
                 TABLE_CITAS, valores, "$COL_CITA_ID = ?", arrayOf(cita.id.toString())
@@ -408,10 +443,17 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
     }
 
     /** Convierte la fila actual del cursor en un objeto Cita. */
-    private fun Cursor.aCita(): Cita = Cita(
-        id = getInt(getColumnIndexOrThrow(COL_CITA_ID)),
-        motivo = getString(getColumnIndexOrThrow(COL_CITA_MOTIVO)),
-        fechaHora = getString(getColumnIndexOrThrow(COL_CITA_FECHA_HORA)),
-        veterinaria = getString(getColumnIndexOrThrow(COL_CITA_VETERINARIA))
-    )
+    private fun Cursor.aCita(): Cita {
+        val idxLat = getColumnIndexOrThrow(COL_CITA_LATITUD)
+        val idxLon = getColumnIndexOrThrow(COL_CITA_LONGITUD)
+        return Cita(
+            id = getInt(getColumnIndexOrThrow(COL_CITA_ID)),
+            motivo = getString(getColumnIndexOrThrow(COL_CITA_MOTIVO)),
+            fechaHora = getString(getColumnIndexOrThrow(COL_CITA_FECHA_HORA)),
+            veterinaria = getString(getColumnIndexOrThrow(COL_CITA_VETERINARIA)),
+            categoria = getString(getColumnIndexOrThrow(COL_CITA_CATEGORIA)) ?: "Control",
+            latitud = if (isNull(idxLat)) null else getDouble(idxLat),
+            longitud = if (isNull(idxLon)) null else getDouble(idxLon)
+        )
+    }
 }

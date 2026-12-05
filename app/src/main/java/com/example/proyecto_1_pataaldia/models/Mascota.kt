@@ -10,6 +10,7 @@ package com.example.proyecto_1_pataaldia.models
  * @property edad Edad de la mascota en años (obligatorio).
  * @property peso Peso de la mascota en kilogramos.
  * @property notas Observaciones o notas adicionales sobre la mascota.
+ * @property fotoUri Ruta/URI opcional de la fotografía capturada con la cámara.
  */
 data class Mascota(
     val id: Int = 0,
@@ -17,5 +18,6 @@ data class Mascota(
     val especie: String,
     val edad: Int,
     val peso: Double,
-    val notas: String
+    val notas: String,
+    val fotoUri: String? = null
 )

@@ -8,12 +8,14 @@ package com.example.proyecto_1_pataaldia.models
  * @property nombre nombre de la vacuna (columna nombre_vacuna).
  * @property fechaAplicacion fecha de aplicación en formato dd/MM/yyyy (columna fecha_aplicacion).
  * @property notas observaciones opcionales (columna notas).
+ * @property categoria categoría del registro: Vacuna, Desparasitación o Medicina (columna categoria).
  */
 data class Vacuna(
     val id: Int = 0,
     val nombre: String,
     val fechaAplicacion: String,
-    val notas: String = ""
+    val notas: String = "",
+    val categoria: String = "Vacuna"
 ) {
     companion object {
         /** Clave del extra de Intent con el id de la vacuna seleccionada. */
