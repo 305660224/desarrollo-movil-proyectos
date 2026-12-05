@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="#E3F2FD"
+    android:background="@color/vacunas_light"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -10,15 +11,17 @@
         android:id="@+id/tvItemVacunaNombre"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="#0D47A1"
+        android:textColor="@color/vacunas_dark"
         android:textSize="18sp"
-        android:textStyle="bold" />
+        android:textStyle="bold"
+        tools:text="Antirrábica" />
 
     <TextView
         android:id="@+id/tvItemVacunaFecha"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:textColor="#555555"
-        android:textSize="14sp" />
+        android:textColor="@color/pata_text_secondary"
+        android:textSize="14sp"
+        tools:text="Aplicada el 12/04/2026" />
 </LinearLayout>

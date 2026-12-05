@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -11,8 +16,10 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Proyecto_1PataAlDia">
+
+        <!-- Inicio -->
         <activity
-            android:name=".SplashActivity"
+            android:name=".ui.inicio.SplashActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -21,57 +28,57 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".InicioActivity"
+            android:name=".ui.inicio.InicioActivity"
             android:exported="false" />
-        <!-- Módulo Salud (Vacunas) -->
-        <activity
-            android:name=".VacunasActivity"
-            android:exported="false" />
-        <activity
-            android:name=".AgregarVacunaActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".DetalleVacunaActivity"
-            android:exported="false" />
-        <activity
-            android:name=".EditarVacunaActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <!-- Módulo Agenda (Citas) -->
-        <activity
-            android:name=".CitasActivity"
-            android:exported="false" />
-        <activity
-            android:name=".AgregarCitaActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".DetalleCitaActivity"
-            android:exported="false" />
-        <activity
-            android:name=".EditarCitaActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
+
         <!-- Módulo Mascotas -->
         <activity
-            android:name=".MascotasActivity"
+            android:name=".ui.mascotas.MascotasActivity"
             android:exported="false" />
         <activity
-            android:name=".AgregarMascotaActivity"
+            android:name=".ui.mascotas.AgregarMascotaActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".DetalleMascotaActivity"
+            android:name=".ui.mascotas.DetalleMascotaActivity"
             android:exported="false" />
         <activity
-            android:name=".EditarMascotaActivity"
+            android:name=".ui.mascotas.EditarMascotaActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Módulo Salud (Vacunas) -->
+        <activity
+            android:name=".ui.vacunas.VacunasActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.vacunas.AgregarVacunaActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".MainActivity"
+            android:name=".ui.vacunas.DetalleVacunaActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.vacunas.EditarVacunaActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Módulo Agenda (Citas) -->
+        <activity
+            android:name=".ui.citas.CitasActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.citas.AgregarCitaActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.citas.DetalleCitaActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.citas.EditarCitaActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
 
 </manifest>

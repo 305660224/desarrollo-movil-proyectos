@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="#FFF3E0"
+    android:background="@color/citas_light"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -18,7 +18,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="#BF360C"
+            android:textColor="@color/citas_dark"
             android:textSize="18sp"
             android:textStyle="bold"
             tools:text="Control anual" />
@@ -38,16 +38,16 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:textColor="#555555"
+        android:textColor="@color/pata_text_secondary"
         android:textSize="14sp"
-        tools:text="20/11/2026 a las 10:30" />
+        tools:text="20/11/2026 a las 10:30 AM" />
 
     <TextView
         android:id="@+id/tvItemCitaVeterinaria"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
-        android:textColor="#555555"
+        android:textColor="@color/pata_text_secondary"
         android:textSize="14sp"
         tools:text="Veterinaria San Francisco" />
 </LinearLayout>

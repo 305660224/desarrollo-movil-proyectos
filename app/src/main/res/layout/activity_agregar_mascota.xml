@@ -1,180 +1,198 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/agregarMascotaRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FAFAFA"
-    android:fillViewport="true"
-    tools:context=".AgregarMascotaActivity">
+    android:background="@color/pata_background"
+    android:orientation="vertical"
+    tools:context=".ui.mascotas.AgregarMascotaActivity">
 
-    <LinearLayout
-        android:id="@+id/agregarMascotaRoot"
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
-        <!-- Encabezado del Formulario -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:layout_marginBottom="8dp">
-
-            <ImageView
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:contentDescription="Icono Agregar Mascota"
-                android:src="@drawable/ic_paw" />
-
-            <TextView
-                android:id="@+id/tvTituloAgregarMascota"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:text="Registrar Nueva Mascota"
-                android:textColor="#1B5E20"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="20dp"
-            android:text="Completa los datos de tu mascota. Los campos marcados con (*) son obligatorios."
-            android:textColor="#555555"
-            android:textSize="14sp" />
-
-        <!-- Contenedor del Formulario -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="#E8F5E9"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="20dp">
 
-            <!-- Campo: Nombre (*) -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Nombre de la mascota (*)"
-                android:textColor="#1B5E20"
-                android:textStyle="bold" />
-
-            <EditText
-                android:id="@+id/etNombreMascota"
+            <!-- Encabezado estandarizado -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:layout_marginBottom="12dp"
-                android:background="@android:drawable/edit_text"
-                android:hint="Ej. Max, Luna, Michi"
-                android:inputType="textCapWords|textPersonName"
-                android:padding="10dp" />
+                android:layout_marginBottom="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <!-- Campo: Especie (*) -->
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:contentDescription="Icono Agregar Mascota"
+                    android:src="@drawable/ic_paw"
+                    app:tint="@color/pata_primary" />
+
+                <TextView
+                    android:id="@+id/tvTituloAgregarMascota"
+                    style="@style/Widget.PataAlDia.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="Agregar mascota"
+                    android:textColor="@color/pata_primary_dark" />
+            </LinearLayout>
+
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Especie (*)"
-                android:textColor="#1B5E20"
-                android:textStyle="bold" />
-
-            <EditText
-                android:id="@+id/etEspecieMascota"
+                style="@style/Widget.PataAlDia.Subtitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:layout_marginBottom="12dp"
-                android:background="@android:drawable/edit_text"
-                android:hint="Ej. Perro, Gato, Conejo, Ave"
-                android:inputType="textCapWords"
-                android:padding="10dp" />
+                android:layout_marginBottom="20dp"
+                android:text="Registra una nueva mascota en tu expediente. Nombre, especie y edad son obligatorios." />
 
-            <!-- Campo: Edad (*) -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Edad en años (*)"
-                android:textColor="#1B5E20"
-                android:textStyle="bold" />
-
-            <EditText
-                android:id="@+id/etEdadMascota"
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilNombreMascota"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:layout_marginBottom="12dp"
-                android:background="@android:drawable/edit_text"
-                android:hint="Ej. 3"
-                android:inputType="number"
-                android:padding="10dp" />
+                android:hint="Nombre de la mascota"
+                android:textColorHint="@color/pata_text_hint"
+                app:boxStrokeColor="@color/pata_primary"
+                app:errorEnabled="true"
+                app:helperText="Ej. Max, Luna, Michi"
+                app:helperTextTextColor="@color/pata_text_hint"
+                app:hintTextColor="@color/pata_primary">
 
-            <!-- Campo: Peso -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Peso en kilogramos (kg)"
-                android:textColor="#1B5E20"
-                android:textStyle="bold" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etNombreMascota"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    android:inputType="textCapWords|textPersonName"
+                    android:maxLines="1"
+                    android:textColor="@color/pata_text_primary" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-            <EditText
-                android:id="@+id/etPesoMascota"
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilEspecieMascota"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:layout_marginBottom="12dp"
-                android:background="@android:drawable/edit_text"
-                android:hint="Ej. 12.5"
-                android:inputType="numberDecimal"
-                android:padding="10dp" />
+                android:layout_marginTop="8dp"
+                android:hint="Especie"
+                android:textColorHint="@color/pata_text_hint"
+                app:boxStrokeColor="@color/pata_primary"
+                app:errorEnabled="true"
+                app:helperText="Ej. Perro, Gato, Conejo, Ave"
+                app:helperTextTextColor="@color/pata_text_hint"
+                app:hintTextColor="@color/pata_primary">
 
-            <!-- Campo: Notas -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Notas u observaciones"
-                android:textColor="#1B5E20"
-                android:textStyle="bold" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etEspecieMascota"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    android:inputType="textCapWords"
+                    android:maxLines="1"
+                    android:textColor="@color/pata_text_primary" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-            <EditText
-                android:id="@+id/etNotasMascota"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:background="@android:drawable/edit_text"
-                android:gravity="top|start"
-                android:hint="Alergias, raza, dieta especial, comportamiento..."
-                android:inputType="textMultiLine|textCapSentences"
-                android:minLines="3"
-                android:padding="10dp" />
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
 
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilEdadMascota"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:hint="Edad (años)"
+                    android:textColorHint="@color/pata_text_hint"
+                    app:boxStrokeColor="@color/pata_primary"
+                    app:errorEnabled="true"
+                    app:hintTextColor="@color/pata_primary">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etEdadMascota"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:imeOptions="actionNext"
+                        android:inputType="number"
+                        android:maxLines="1"
+                        android:textColor="@color/pata_text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilPesoMascota"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="Peso en kg (opcional)"
+                    android:textColorHint="@color/pata_text_hint"
+                    app:boxStrokeColor="@color/pata_primary"
+                    app:errorEnabled="true"
+                    app:hintTextColor="@color/pata_primary">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etPesoMascota"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:imeOptions="actionNext"
+                        android:inputType="numberDecimal"
+                        android:maxLines="1"
+                        android:textColor="@color/pata_text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilNotasMascota"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="Notas u observaciones (opcional)"
+                android:textColorHint="@color/pata_text_hint"
+                app:boxStrokeColor="@color/pata_primary"
+                app:helperText="Alergias, raza, dieta especial, comportamiento..."
+                app:helperTextTextColor="@color/pata_text_hint"
+                app:hintTextColor="@color/pata_primary">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etNotasMascota"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="top"
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:minLines="3"
+                    android:textColor="@color/pata_text_primary" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <Button
+                android:id="@+id/btnGuardarMascota"
+                style="@style/Widget.PataAlDia.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:backgroundTint="@color/pata_primary"
+                android:text="Guardar mascota" />
+
+            <Button
+                android:id="@+id/btnCancelarAgregarMascota"
+                style="@style/Widget.PataAlDia.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Cancelar"
+                android:textColor="@color/pata_primary"
+                app:strokeColor="@color/pata_primary" />
         </LinearLayout>
-
-        <!-- Botón Guardar -->
-        <Button
-            android:id="@+id/btnGuardarMascota"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:backgroundTint="#2E7D32"
-            android:padding="12dp"
-            android:text="Guardar"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <!-- Botón Cancelar / Regresar -->
-        <Button
-            android:id="@+id/btnCancelarAgregarMascota"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:backgroundTint="#757575"
-            android:text="Cancelar"
-            android:textColor="#FFFFFF" />
-
-    </LinearLayout>
-</ScrollView>
+    </ScrollView>
+</LinearLayout>

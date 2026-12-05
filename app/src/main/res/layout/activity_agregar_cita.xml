@@ -5,9 +5,9 @@
     android:id="@+id/agregarCitaRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FAFAFA"
+    android:background="@color/pata_background"
     android:orientation="vertical"
-    tools:context=".AgregarCitaActivity">
+    tools:context=".ui.citas.AgregarCitaActivity">
 
     <ScrollView
         android:layout_width="match_parent"
@@ -19,24 +19,38 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="20dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Agendar cita"
-                android:textColor="#BF360C"
-                android:textSize="26sp"
-                android:textStyle="bold" />
-
-            <TextView
+            <!-- Encabezado estandarizado -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:layout_marginBottom="24dp"
-                android:text="Registra una nueva cita veterinaria en la agenda de tus mascotas."
-                android:textColor="#555555"
-                android:textSize="15sp" />
+                android:layout_marginBottom="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:contentDescription="Icono Agendar Cita"
+                    android:src="@drawable/ic_nav_calendar"
+                    app:tint="@color/citas_main" />
+
+                <TextView
+                    style="@style/Widget.PataAlDia.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="Agendar cita"
+                    android:textColor="@color/citas_dark" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Widget.PataAlDia.Subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="20dp"
+                android:text="Registra una nueva cita veterinaria en la agenda de tus mascotas." />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilMotivoCita"
@@ -44,12 +58,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Motivo de la cita"
-                android:textColorHint="#757575"
-                app:boxStrokeColor="#BF360C"
+                android:textColorHint="@color/pata_text_hint"
+                app:boxStrokeColor="@color/citas_main"
                 app:errorEnabled="true"
                 app:helperText="Ej. Control anual, vacunación, revisión de piel"
-                app:helperTextTextColor="#757575"
-                app:hintTextColor="#BF360C">
+                app:helperTextTextColor="@color/pata_text_hint"
+                app:hintTextColor="@color/citas_main">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etMotivoCita"
@@ -58,7 +72,7 @@
                     android:imeOptions="actionNext"
                     android:inputType="textCapSentences"
                     android:maxLines="1"
-                    android:textColor="#212121" />
+                    android:textColor="@color/pata_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -68,10 +82,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:hint="Veterinaria o clínica"
-                android:textColorHint="#757575"
-                app:boxStrokeColor="#BF360C"
+                android:textColorHint="@color/pata_text_hint"
+                app:boxStrokeColor="@color/citas_main"
                 app:errorEnabled="true"
-                app:hintTextColor="#BF360C">
+                app:hintTextColor="@color/citas_main">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etVeterinariaCita"
@@ -80,7 +94,7 @@
                     android:imeOptions="actionDone"
                     android:inputType="textCapWords"
                     android:maxLines="1"
-                    android:textColor="#212121" />
+                    android:textColor="@color/pata_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <LinearLayout
@@ -97,12 +111,12 @@
                     android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:hint="Fecha"
-                    android:textColorHint="#757575"
-                    app:boxStrokeColor="#BF360C"
+                    android:textColorHint="@color/pata_text_hint"
+                    app:boxStrokeColor="@color/citas_main"
                     app:errorEnabled="true"
                     app:helperText="Toca para elegir"
-                    app:helperTextTextColor="#757575"
-                    app:hintTextColor="#BF360C">
+                    app:helperTextTextColor="@color/pata_text_hint"
+                    app:hintTextColor="@color/citas_main">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etFechaCita"
@@ -112,7 +126,7 @@
                         android:cursorVisible="false"
                         android:focusable="false"
                         android:inputType="none"
-                        android:textColor="#212121" />
+                        android:textColor="@color/pata_text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -122,12 +136,12 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:hint="Hora"
-                    android:textColorHint="#757575"
-                    app:boxStrokeColor="#BF360C"
+                    android:textColorHint="@color/pata_text_hint"
+                    app:boxStrokeColor="@color/citas_main"
                     app:errorEnabled="true"
                     app:helperText="Toca para elegir"
-                    app:helperTextTextColor="#757575"
-                    app:hintTextColor="#BF360C">
+                    app:helperTextTextColor="@color/pata_text_hint"
+                    app:hintTextColor="@color/citas_main">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etHoraCita"
@@ -137,28 +151,28 @@
                         android:cursorVisible="false"
                         android:focusable="false"
                         android:inputType="none"
-                        android:textColor="#212121" />
+                        android:textColor="@color/pata_text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
 
             <Button
                 android:id="@+id/btnGuardarCita"
+                style="@style/Widget.PataAlDia.Button.Primary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:backgroundTint="#BF360C"
-                android:text="Guardar cita"
-                android:textColor="#FFFFFF" />
+                android:backgroundTint="@color/citas_main"
+                android:text="Guardar cita" />
 
             <Button
                 android:id="@+id/btnCancelarAgregarCita"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.PataAlDia.Button.Secondary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="Cancelar"
-                android:textColor="#BF360C"
-                app:strokeColor="#BF360C" />
+                android:textColor="@color/citas_main"
+                app:strokeColor="@color/citas_main" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

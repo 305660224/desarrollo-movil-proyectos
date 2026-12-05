@@ -5,9 +5,9 @@
     android:id="@+id/splashRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#E8F5E9"
+    android:background="@color/pata_primary_light"
     android:padding="24dp"
-    tools:context=".SplashActivity">
+    tools:context=".ui.inicio.SplashActivity">
 
     <ImageView
         android:id="@+id/ivSplashLogo"
@@ -19,7 +19,8 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_chainStyle="packed" />
+        app:layout_constraintVertical_chainStyle="packed"
+        app:tint="@color/pata_primary" />
 
     <TextView
         android:id="@+id/tvSplashAppName"
@@ -27,7 +28,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:text="PataAlDía"
-        android:textColor="#1B5E20"
+        android:textColor="@color/pata_primary_dark"
         android:textSize="36sp"
         android:textStyle="bold"
         app:layout_constraintBottom_toTopOf="@+id/tvSplashSubtitle"
@@ -42,7 +43,7 @@
         android:layout_marginTop="8dp"
         android:text="Control y cuidado integral para tus mascotas"
         android:textAlignment="center"
-        android:textColor="#388E3C"
+        android:textColor="@color/pata_subtitle"
         android:textSize="16sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

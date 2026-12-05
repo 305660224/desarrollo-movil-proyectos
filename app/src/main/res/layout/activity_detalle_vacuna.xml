@@ -5,9 +5,9 @@
     android:id="@+id/detalleVacunaRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FAFAFA"
+    android:background="@color/pata_background"
     android:orientation="vertical"
-    tools:context=".DetalleVacunaActivity">
+    tools:context=".ui.vacunas.DetalleVacunaActivity">
 
     <ScrollView
         android:layout_width="match_parent"
@@ -19,100 +19,116 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="20dp">
 
-            <TextView
-                android:layout_width="wrap_content"
+            <!-- Encabezado estandarizado -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Detalle de la vacuna"
-                android:textColor="#0D47A1"
-                android:textSize="26sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:contentDescription="Icono Detalle Vacuna"
+                    android:src="@drawable/ic_nav_health"
+                    app:tint="@color/vacunas_main" />
+
+                <TextView
+                    style="@style/Widget.PataAlDia.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="Detalle de la vacuna"
+                    android:textColor="@color/vacunas_dark" />
+            </LinearLayout>
+
+            <!-- Tarjeta de información -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:background="#E3F2FD"
+                android:background="@color/vacunas_light"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="20dp">
 
                 <TextView
+                    style="@style/Widget.PataAlDia.DetailLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Nombre de la vacuna"
-                    android:textColor="#1565C0"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:textColor="@color/vacunas_main" />
 
                 <TextView
                     android:id="@+id/tvDetalleNombre"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp"
-                    android:textColor="#212121"
+                    android:textColor="@color/pata_text_primary"
                     android:textSize="20sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    tools:text="Antirrábica" />
 
                 <TextView
+                    style="@style/Widget.PataAlDia.DetailLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Fecha de aplicación"
-                    android:textColor="#1565C0"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:textColor="@color/vacunas_main" />
 
                 <TextView
                     android:id="@+id/tvDetalleFecha"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp"
-                    android:textColor="#212121"
-                    android:textSize="16sp" />
+                    android:textColor="@color/pata_text_primary"
+                    android:textSize="16sp"
+                    tools:text="12/04/2026" />
 
                 <TextView
+                    style="@style/Widget.PataAlDia.DetailLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Notas"
-                    android:textColor="#1565C0"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:textColor="@color/vacunas_main" />
 
                 <TextView
                     android:id="@+id/tvDetalleNotas"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="#212121"
-                    android:textSize="16sp" />
+                    android:textColor="@color/pata_text_primary"
+                    android:textSize="16sp"
+                    tools:text="Sin notas" />
             </LinearLayout>
 
+            <!-- Bloque estandarizado de 3 botones -->
             <Button
                 android:id="@+id/btnEditarVacuna"
+                style="@style/Widget.PataAlDia.Button.Primary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:backgroundTint="#1565C0"
-                android:text="Editar"
-                android:textColor="#FFFFFF" />
+                android:backgroundTint="@color/vacunas_main"
+                android:text="Editar" />
 
             <Button
                 android:id="@+id/btnEliminarVacuna"
+                style="@style/Widget.PataAlDia.Button.Danger"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:backgroundTint="#C62828"
-                android:text="Eliminar"
-                android:textColor="#FFFFFF" />
+                android:text="Eliminar" />
 
             <Button
                 android:id="@+id/btnRegresarListado"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.PataAlDia.Button.Secondary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="Regresar al listado"
-                android:textColor="#1565C0"
-                app:strokeColor="#1565C0" />
+                android:textColor="@color/vacunas_main"
+                app:strokeColor="@color/vacunas_main" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

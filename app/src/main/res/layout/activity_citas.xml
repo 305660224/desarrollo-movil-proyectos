@@ -1,37 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/citasRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FAFAFA"
+    android:background="@color/pata_background"
     android:orientation="vertical"
-    tools:context=".CitasActivity">
+    tools:context=".ui.citas.CitasActivity">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="20dp">
 
-        <TextView
-            android:id="@+id/tvTituloCitas"
-            android:layout_width="wrap_content"
+        <!-- Encabezado estandarizado -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Agenda de Citas"
-            android:textColor="#BF360C"
-            android:textSize="26sp"
-            android:textStyle="bold" />
+            android:layout_marginBottom="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:contentDescription="Icono Citas"
+                android:src="@drawable/ic_nav_calendar"
+                app:tint="@color/citas_main" />
+
+            <TextView
+                android:id="@+id/tvTituloCitas"
+                style="@style/Widget.PataAlDia.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:text="Agenda de Citas"
+                android:textColor="@color/citas_dark" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tvSubtituloCitas"
+            style="@style/Widget.PataAlDia.Subtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Citas veterinarias de tus mascotas. Toca una cita para ver su detalle."
-            android:textColor="#555555"
-            android:textSize="15sp" />
+            android:text="Citas veterinarias de tus mascotas. Toca una cita para ver su detalle." />
 
         <TextView
             android:id="@+id/tvResumenCitas"
@@ -39,8 +54,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:layout_marginBottom="16dp"
-            android:textColor="#BF360C"
-            android:textSize="15sp"
+            android:textColor="@color/citas_dark"
+            android:textSize="14sp"
             android:textStyle="bold"
             tools:text="Tienes 2 citas próximas." />
 
@@ -61,18 +76,20 @@
             android:layout_weight="1"
             android:gravity="center"
             android:padding="16dp"
-            android:text="Aún no hay citas agendadas.\nToca «Agendar cita» para registrar la primera."
-            android:textColor="#555555"
-            android:textSize="16sp"
+            android:text="Aún no hay citas agendadas.\nToca «+ Agendar cita» para registrar la primera."
+            android:textColor="@color/pata_text_secondary"
+            android:textSize="15sp"
             android:visibility="gone" />
 
         <Button
             android:id="@+id/btnAgregarCitaLista"
+            style="@style/Widget.PataAlDia.Button.Primary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:backgroundTint="#BF360C"
-            android:text="Agendar cita"
-            android:textColor="#FFFFFF" />
+            android:backgroundTint="@color/citas_main"
+            android:text="+ Agendar cita" />
     </LinearLayout>
+
+    <include layout="@layout/include_bottom_nav" />
 </LinearLayout>
