@@ -1,4 +1,4 @@
-package com.example.proyecto_1_pataaldia
+package com.example.proyecto_1_pataaldia.utils
 
 import android.app.DatePickerDialog
 import android.content.Context
@@ -7,6 +7,8 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.NumberPicker
 import androidx.appcompat.app.AlertDialog
+import com.example.proyecto_1_pataaldia.R
+import com.example.proyecto_1_pataaldia.data.DatabaseHelper
 import com.google.android.material.textfield.TextInputLayout
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -67,7 +69,7 @@ fun horaCitaParaMostrar(fechaHora: String): String =
 
 /** Estado de una cita según su fecha y hora respecto al momento actual. */
 enum class EstadoCita(val etiqueta: String, val color: Int) {
-    HOY("Hoy", 0xFFBF360C.toInt()),
+    HOY("Hoy", 0xFFE65100.toInt()),
     PROXIMA("Próxima", 0xFF2E7D32.toInt()),
     PASADA("Pasada", 0xFF616161.toInt())
 }

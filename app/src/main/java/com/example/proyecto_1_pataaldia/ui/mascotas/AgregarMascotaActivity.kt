@@ -1,10 +1,17 @@
-package com.example.proyecto_1_pataaldia
+package com.example.proyecto_1_pataaldia.ui.mascotas
 
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
-import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.example.proyecto_1_pataaldia.R
+import com.example.proyecto_1_pataaldia.data.DatabaseHelper
+import com.example.proyecto_1_pataaldia.models.Mascota
+import com.example.proyecto_1_pataaldia.utils.aplicarInsetsSistema
+import com.example.proyecto_1_pataaldia.utils.limpiarErrorAlEscribir
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 
 /**
  * Actividad con el formulario para registrar una nueva mascota en SQLite.
@@ -13,20 +20,29 @@ import androidx.appcompat.app.AppCompatActivity
 class AgregarMascotaActivity : AppCompatActivity() {
 
     private lateinit var dbHelper: DatabaseHelper
-    private lateinit var etNombreMascota: EditText
-    private lateinit var etEspecieMascota: EditText
-    private lateinit var etEdadMascota: EditText
-    private lateinit var etPesoMascota: EditText
-    private lateinit var etNotasMascota: EditText
+    private lateinit var tilNombreMascota: TextInputLayout
+    private lateinit var tilEspecieMascota: TextInputLayout
+    private lateinit var tilEdadMascota: TextInputLayout
+    private lateinit var tilPesoMascota: TextInputLayout
+    private lateinit var etNombreMascota: TextInputEditText
+    private lateinit var etEspecieMascota: TextInputEditText
+    private lateinit var etEdadMascota: TextInputEditText
+    private lateinit var etPesoMascota: TextInputEditText
+    private lateinit var etNotasMascota: TextInputEditText
     private lateinit var btnGuardarMascota: Button
     private lateinit var btnCancelarAgregarMascota: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_agregar_mascota)
+        findViewById<View>(R.id.agregarMascotaRoot).aplicarInsetsSistema()
 
         // Inicialización del helper de base de datos y componentes del formulario
         dbHelper = DatabaseHelper(this)
+        tilNombreMascota = findViewById(R.id.tilNombreMascota)
+        tilEspecieMascota = findViewById(R.id.tilEspecieMascota)
+        tilEdadMascota = findViewById(R.id.tilEdadMascota)
+        tilPesoMascota = findViewById(R.id.tilPesoMascota)
         etNombreMascota = findViewById(R.id.etNombreMascota)
         etEspecieMascota = findViewById(R.id.etEspecieMascota)
         etEdadMascota = findViewById(R.id.etEdadMascota)
@@ -34,6 +50,11 @@ class AgregarMascotaActivity : AppCompatActivity() {
         etNotasMascota = findViewById(R.id.etNotasMascota)
         btnGuardarMascota = findViewById(R.id.btnGuardarMascota)
         btnCancelarAgregarMascota = findViewById(R.id.btnCancelarAgregarMascota)
+
+        tilNombreMascota.limpiarErrorAlEscribir()
+        tilEspecieMascota.limpiarErrorAlEscribir()
+        tilEdadMascota.limpiarErrorAlEscribir()
+        tilPesoMascota.limpiarErrorAlEscribir()
 
         // Acción del botón Guardar
         btnGuardarMascota.setOnClickListener {
@@ -56,42 +77,49 @@ class AgregarMascotaActivity : AppCompatActivity() {
         val pesoStr = etPesoMascota.text.toString().trim()
         val notas = etNotasMascota.text.toString().trim()
 
-        // Validación estricta de campos obligatorios: Nombre, Especie y Edad
-        if (nombre.isEmpty() || especie.isEmpty() || edadStr.isEmpty()) {
-            Toast.makeText(
-                this,
-                "Advertencia: Los campos Nombre, Especie y Edad son obligatorios.",
-                Toast.LENGTH_SHORT
-            ).show()
-            return
+        var valido = true
+
+        if (nombre.isEmpty()) {
+            tilNombreMascota.error = "El nombre de la mascota es obligatorio"
+            valido = false
+        } else {
+            tilNombreMascota.error = null
         }
 
-        // Validación numérica de Edad
+        if (especie.isEmpty()) {
+            tilEspecieMascota.error = "La especie es obligatoria"
+            valido = false
+        } else {
+            tilEspecieMascota.error = null
+        }
+
         val edad = edadStr.toIntOrNull()
-        if (edad == null || edad < 0) {
-            Toast.makeText(
-                this,
-                "Advertencia: Ingrese una edad válida en años.",
-                Toast.LENGTH_SHORT
-            ).show()
-            return
+        if (edadStr.isEmpty()) {
+            tilEdadMascota.error = "La edad es obligatoria"
+            valido = false
+        } else if (edad == null || edad < 0) {
+            tilEdadMascota.error = "Ingresa una edad válida en años"
+            valido = false
+        } else {
+            tilEdadMascota.error = null
         }
 
-        // Validación de Peso (opcional; si se deja vacío se asigna 0.0, si se ingresa debe ser numérico)
         val peso = if (pesoStr.isEmpty()) {
+            tilPesoMascota.error = null
             0.0
         } else {
             val pesoConvertido = pesoStr.toDoubleOrNull()
             if (pesoConvertido == null || pesoConvertido < 0.0) {
-                Toast.makeText(
-                    this,
-                    "Advertencia: Ingrese un peso válido en kilogramos.",
-                    Toast.LENGTH_SHORT
-                ).show()
-                return
+                tilPesoMascota.error = "Ingresa un peso válido en kilogramos"
+                valido = false
+                0.0
+            } else {
+                tilPesoMascota.error = null
+                pesoConvertido
             }
-            pesoConvertido
         }
+
+        if (!valido || edad == null) return
 
         // Creación del objeto Mascota
         val nuevaMascota = Mascota(
@@ -118,5 +146,10 @@ class AgregarMascotaActivity : AppCompatActivity() {
                 Toast.LENGTH_SHORT
             ).show()
         }
+    }
+
+    override fun onDestroy() {
+        dbHelper.close()
+        super.onDestroy()
     }
 }

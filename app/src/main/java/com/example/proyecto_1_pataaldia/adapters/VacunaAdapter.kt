@@ -1,4 +1,4 @@
-package com.example.proyecto_1_pataaldia
+package com.example.proyecto_1_pataaldia.adapters
 
 import android.content.Context
 import android.view.LayoutInflater
@@ -6,6 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.TextView
+import com.example.proyecto_1_pataaldia.R
+import com.example.proyecto_1_pataaldia.models.Vacuna
 
 /** Adaptador sencillo para mostrar las vacunas en un ListView. */
 class VacunaAdapter(

@@ -1,9 +1,19 @@
-package com.example.proyecto_1_pataaldia
+package com.example.proyecto_1_pataaldia.ui.inicio
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
+import com.example.proyecto_1_pataaldia.R
+import com.example.proyecto_1_pataaldia.ui.citas.AgregarCitaActivity
+import com.example.proyecto_1_pataaldia.ui.citas.CitasActivity
+import com.example.proyecto_1_pataaldia.ui.mascotas.AgregarMascotaActivity
+import com.example.proyecto_1_pataaldia.ui.mascotas.MascotasActivity
+import com.example.proyecto_1_pataaldia.ui.vacunas.AgregarVacunaActivity
+import com.example.proyecto_1_pataaldia.ui.vacunas.VacunasActivity
+import com.example.proyecto_1_pataaldia.utils.NavUtils
+import com.example.proyecto_1_pataaldia.utils.aplicarInsetsSistema
 
 /**
  * Menú principal: descripción de la app y accesos directos (ver/agregar) a los módulos Mascotas, Vacunas y Citas.
@@ -15,6 +25,7 @@ class InicioActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_inicio)
         NavUtils.setup(this, R.id.nav_inicio)
+        findViewById<View>(R.id.inicioRoot).aplicarInsetsSistema()
 
         val btnVerMascotas = findViewById<Button>(R.id.btnVerMascotas)
         val btnAgregarMascota = findViewById<Button>(R.id.btnAgregarMascota)

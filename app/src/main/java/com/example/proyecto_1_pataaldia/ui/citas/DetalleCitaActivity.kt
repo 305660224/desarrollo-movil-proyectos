@@ -1,4 +1,4 @@
-package com.example.proyecto_1_pataaldia
+package com.example.proyecto_1_pataaldia.ui.citas
 
 import android.content.Intent
 import android.os.Bundle
@@ -8,6 +8,13 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import com.example.proyecto_1_pataaldia.R
+import com.example.proyecto_1_pataaldia.data.DatabaseHelper
+import com.example.proyecto_1_pataaldia.models.Cita
+import com.example.proyecto_1_pataaldia.utils.aplicarInsetsSistema
+import com.example.proyecto_1_pataaldia.utils.estadoDeCita
+import com.example.proyecto_1_pataaldia.utils.fechaCitaParaMostrar
+import com.example.proyecto_1_pataaldia.utils.horaCitaParaMostrar
 
 /** Pantalla de detalle de una cita, con opciones para editarla, cancelarla y regresar a la agenda. */
 class DetalleCitaActivity : AppCompatActivity() {

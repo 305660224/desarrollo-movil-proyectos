@@ -1,12 +1,17 @@
-package com.example.proyecto_1_pataaldia
+package com.example.proyecto_1_pataaldia.ui.mascotas
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import com.example.proyecto_1_pataaldia.R
+import com.example.proyecto_1_pataaldia.data.DatabaseHelper
+import com.example.proyecto_1_pataaldia.models.Mascota
+import com.example.proyecto_1_pataaldia.utils.aplicarInsetsSistema
 
 /**
  * Pantalla de Detalle de una Mascota.
@@ -33,6 +38,7 @@ class DetalleMascotaActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_detalle_mascota)
+        findViewById<View>(R.id.detalleMascotaRoot).aplicarInsetsSistema()
 
         // Inicialización de base de datos y vistas
         dbHelper = DatabaseHelper(this)
@@ -145,5 +151,10 @@ class DetalleMascotaActivity : AppCompatActivity() {
             }
             .setCancelable(true)
             .show()
+    }
+
+    override fun onDestroy() {
+        dbHelper.close()
+        super.onDestroy()
     }
 }

@@ -1,7 +1,12 @@
-package com.example.proyecto_1_pataaldia
+package com.example.proyecto_1_pataaldia.utils
 
 import android.app.Activity
 import android.content.Intent
+import com.example.proyecto_1_pataaldia.R
+import com.example.proyecto_1_pataaldia.ui.citas.CitasActivity
+import com.example.proyecto_1_pataaldia.ui.inicio.InicioActivity
+import com.example.proyecto_1_pataaldia.ui.mascotas.MascotasActivity
+import com.example.proyecto_1_pataaldia.ui.vacunas.VacunasActivity
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
 /**

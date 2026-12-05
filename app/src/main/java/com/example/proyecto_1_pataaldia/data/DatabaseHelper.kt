@@ -1,4 +1,4 @@
-package com.example.proyecto_1_pataaldia
+package com.example.proyecto_1_pataaldia.data
 
 import android.content.ContentValues
 import android.content.Context
@@ -7,6 +7,9 @@ import android.database.SQLException
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
+import com.example.proyecto_1_pataaldia.models.Cita
+import com.example.proyecto_1_pataaldia.models.Mascota
+import com.example.proyecto_1_pataaldia.models.Vacuna
 
 class DatabaseHelper(context: Context) : SQLiteOpenHelper(
     context,

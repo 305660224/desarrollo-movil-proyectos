@@ -5,9 +5,9 @@
     android:id="@+id/detalleCitaRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FAFAFA"
+    android:background="@color/pata_background"
     android:orientation="vertical"
-    tools:context=".DetalleCitaActivity">
+    tools:context=".ui.citas.DetalleCitaActivity">
 
     <ScrollView
         android:layout_width="match_parent"
@@ -19,56 +19,72 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="20dp">
 
-            <TextView
-                android:layout_width="wrap_content"
+            <!-- Encabezado estandarizado -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Detalle de la cita"
-                android:textColor="#BF360C"
-                android:textSize="26sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:contentDescription="Icono Detalle Cita"
+                    android:src="@drawable/ic_nav_calendar"
+                    app:tint="@color/citas_main" />
+
+                <TextView
+                    style="@style/Widget.PataAlDia.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="Detalle de la cita"
+                    android:textColor="@color/citas_dark" />
+            </LinearLayout>
+
+            <!-- Tarjeta de información -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:background="#FFF3E0"
+                android:background="@color/citas_light"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="20dp">
 
                 <TextView
+                    style="@style/Widget.PataAlDia.DetailLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Motivo"
-                    android:textColor="#BF360C"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:textColor="@color/citas_main" />
 
                 <TextView
                     android:id="@+id/tvDetalleCitaMotivo"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp"
-                    android:textColor="#212121"
+                    android:textColor="@color/pata_text_primary"
                     android:textSize="20sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    tools:text="Control anual" />
 
                 <TextView
+                    style="@style/Widget.PataAlDia.DetailLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Veterinaria"
-                    android:textColor="#BF360C"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:textColor="@color/citas_main" />
 
                 <TextView
                     android:id="@+id/tvDetalleCitaVeterinaria"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp"
-                    android:textColor="#212121"
-                    android:textSize="16sp" />
+                    android:textColor="@color/pata_text_primary"
+                    android:textSize="16sp"
+                    tools:text="Veterinaria San Francisco" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -83,19 +99,19 @@
                         android:orientation="vertical">
 
                         <TextView
+                            style="@style/Widget.PataAlDia.DetailLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Fecha"
-                            android:textColor="#BF360C"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
+                            android:textColor="@color/citas_main" />
 
                         <TextView
                             android:id="@+id/tvDetalleCitaFecha"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textColor="#212121"
-                            android:textSize="16sp" />
+                            android:textColor="@color/pata_text_primary"
+                            android:textSize="16sp"
+                            tools:text="20/11/2026" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -105,65 +121,65 @@
                         android:orientation="vertical">
 
                         <TextView
+                            style="@style/Widget.PataAlDia.DetailLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Hora"
-                            android:textColor="#BF360C"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
+                            android:textColor="@color/citas_main" />
 
                         <TextView
                             android:id="@+id/tvDetalleCitaHora"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textColor="#212121"
-                            android:textSize="16sp" />
+                            android:textColor="@color/pata_text_primary"
+                            android:textSize="16sp"
+                            tools:text="10:30 AM" />
                     </LinearLayout>
                 </LinearLayout>
 
                 <TextView
+                    style="@style/Widget.PataAlDia.DetailLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Estado"
-                    android:textColor="#BF360C"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:textColor="@color/citas_main" />
 
                 <TextView
                     android:id="@+id/tvDetalleCitaEstado"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    tools:text="Próxima" />
             </LinearLayout>
 
+            <!-- Bloque estandarizado de 3 botones -->
             <Button
                 android:id="@+id/btnEditarCita"
+                style="@style/Widget.PataAlDia.Button.Primary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:backgroundTint="#BF360C"
-                android:text="Editar"
-                android:textColor="#FFFFFF" />
+                android:backgroundTint="@color/citas_main"
+                android:text="Editar" />
 
             <Button
                 android:id="@+id/btnCancelarCita"
+                style="@style/Widget.PataAlDia.Button.Danger"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:backgroundTint="#C62828"
-                android:text="Cancelar cita"
-                android:textColor="#FFFFFF" />
+                android:text="Cancelar cita" />
 
             <Button
                 android:id="@+id/btnRegresarAgenda"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.PataAlDia.Button.Secondary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="Regresar a la agenda"
-                android:textColor="#BF360C"
-                app:strokeColor="#BF360C" />
+                android:textColor="@color/citas_main"
+                app:strokeColor="@color/citas_main" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

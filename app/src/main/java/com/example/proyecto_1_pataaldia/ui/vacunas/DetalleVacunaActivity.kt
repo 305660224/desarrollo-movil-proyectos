@@ -1,4 +1,4 @@
-package com.example.proyecto_1_pataaldia
+package com.example.proyecto_1_pataaldia.ui.vacunas
 
 import android.content.Intent
 import android.os.Bundle
@@ -8,6 +8,10 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import com.example.proyecto_1_pataaldia.R
+import com.example.proyecto_1_pataaldia.data.DatabaseHelper
+import com.example.proyecto_1_pataaldia.models.Vacuna
+import com.example.proyecto_1_pataaldia.utils.aplicarInsetsSistema
 
 /** Pantalla de detalle de una vacuna, con opciones para editar, eliminar y regresar al listado. */
 class DetalleVacunaActivity : AppCompatActivity() {

@@ -1,4 +1,4 @@
-package com.example.proyecto_1_pataaldia
+package com.example.proyecto_1_pataaldia.adapters
 
 import android.content.Context
 import android.view.LayoutInflater
@@ -6,6 +6,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.TextView
+import com.example.proyecto_1_pataaldia.R
+import com.example.proyecto_1_pataaldia.models.Cita
+import com.example.proyecto_1_pataaldia.utils.estadoDeCita
+import com.example.proyecto_1_pataaldia.utils.fechaCitaParaMostrar
+import com.example.proyecto_1_pataaldia.utils.horaCitaParaMostrar
 
 /** Adaptador sencillo para mostrar las citas veterinarias en un ListView. */
 class CitaAdapter(

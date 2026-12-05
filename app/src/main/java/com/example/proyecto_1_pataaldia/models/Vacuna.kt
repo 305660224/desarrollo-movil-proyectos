@@ -1,8 +1,8 @@
-package com.example.proyecto_1_pataaldia
+package com.example.proyecto_1_pataaldia.models
 
 /**
  * Modelo de una vacuna aplicada a una mascota.
- * Se corresponde con la tabla [DatabaseHelper.TABLE_VACUNAS].
+ * Se corresponde con la tabla [com.example.proyecto_1_pataaldia.data.DatabaseHelper.TABLE_VACUNAS].
  *
  * @property id identificador único (0 mientras la vacuna aún no se ha guardado en SQLite).
  * @property nombre nombre de la vacuna (columna nombre_vacuna).

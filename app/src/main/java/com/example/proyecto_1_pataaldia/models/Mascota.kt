@@ -1,4 +1,4 @@
-package com.example.proyecto_1_pataaldia
+package com.example.proyecto_1_pataaldia.models
 
 /**
  * Clase de datos (Data Class) que modela el registro de una Mascota

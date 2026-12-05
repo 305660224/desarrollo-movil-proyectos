@@ -1,8 +1,8 @@
-package com.example.proyecto_1_pataaldia
+package com.example.proyecto_1_pataaldia.models
 
 /**
  * Modelo de una cita veterinaria.
- * Se corresponde con la tabla [DatabaseHelper.TABLE_CITAS].
+ * Se corresponde con la tabla [com.example.proyecto_1_pataaldia.data.DatabaseHelper.TABLE_CITAS].
  *
  * @property id identificador único (0 mientras la cita aún no se ha guardado en SQLite).
  * @property motivo motivo de la cita, por ejemplo "Control anual" (columna motivo).

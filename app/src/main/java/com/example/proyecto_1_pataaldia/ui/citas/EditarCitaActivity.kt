@@ -1,10 +1,24 @@
-package com.example.proyecto_1_pataaldia
+package com.example.proyecto_1_pataaldia.ui.citas
 
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.example.proyecto_1_pataaldia.R
+import com.example.proyecto_1_pataaldia.data.DatabaseHelper
+import com.example.proyecto_1_pataaldia.models.Cita
+import com.example.proyecto_1_pataaldia.utils.aplicarInsetsSistema
+import com.example.proyecto_1_pataaldia.utils.citaYaPaso
+import com.example.proyecto_1_pataaldia.utils.configurarSelectorFechaCita
+import com.example.proyecto_1_pataaldia.utils.configurarSelectorHoraCita
+import com.example.proyecto_1_pataaldia.utils.fechaCitaParaMostrar
+import com.example.proyecto_1_pataaldia.utils.horaCitaParaMostrar
+import com.example.proyecto_1_pataaldia.utils.limpiarErrorAlEscribir
+import com.example.proyecto_1_pataaldia.utils.mostrarHorarioOcupado
+import com.example.proyecto_1_pataaldia.utils.sugerirHorarioLibre
+import com.example.proyecto_1_pataaldia.utils.unirFechaHoraCita
+import com.example.proyecto_1_pataaldia.utils.validarCamposCita
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 

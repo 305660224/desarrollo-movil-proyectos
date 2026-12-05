@@ -5,9 +5,9 @@
     android:id="@+id/agregarVacunaRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FAFAFA"
+    android:background="@color/pata_background"
     android:orientation="vertical"
-    tools:context=".AgregarVacunaActivity">
+    tools:context=".ui.vacunas.AgregarVacunaActivity">
 
     <ScrollView
         android:layout_width="match_parent"
@@ -19,24 +19,38 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="20dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Agregar vacuna"
-                android:textColor="#0D47A1"
-                android:textSize="26sp"
-                android:textStyle="bold" />
-
-            <TextView
+            <!-- Encabezado estandarizado -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:layout_marginBottom="24dp"
-                android:text="Registra una nueva vacuna en el historial de tus mascotas."
-                android:textColor="#555555"
-                android:textSize="15sp" />
+                android:layout_marginBottom="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:contentDescription="Icono Agregar Vacuna"
+                    android:src="@drawable/ic_nav_health"
+                    app:tint="@color/vacunas_main" />
+
+                <TextView
+                    style="@style/Widget.PataAlDia.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="Agregar vacuna"
+                    android:textColor="@color/vacunas_dark" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Widget.PataAlDia.Subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="20dp"
+                android:text="Registra una nueva vacuna en el historial de tus mascotas." />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilNombreVacuna"
@@ -44,10 +58,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Nombre de la vacuna"
-                android:textColorHint="#757575"
-                app:boxStrokeColor="#1565C0"
+                android:textColorHint="@color/pata_text_hint"
+                app:boxStrokeColor="@color/vacunas_main"
                 app:errorEnabled="true"
-                app:hintTextColor="#1565C0">
+                app:hintTextColor="@color/vacunas_main">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etNombreVacuna"
@@ -56,7 +70,7 @@
                     android:imeOptions="actionNext"
                     android:inputType="textCapSentences"
                     android:maxLines="1"
-                    android:textColor="#212121" />
+                    android:textColor="@color/pata_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -66,12 +80,12 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:hint="Fecha de aplicación"
-                android:textColorHint="#757575"
-                app:boxStrokeColor="#1565C0"
+                android:textColorHint="@color/pata_text_hint"
+                app:boxStrokeColor="@color/vacunas_main"
                 app:errorEnabled="true"
                 app:helperText="Toca el campo para elegir la fecha"
-                app:helperTextTextColor="#757575"
-                app:hintTextColor="#1565C0">
+                app:helperTextTextColor="@color/pata_text_hint"
+                app:hintTextColor="@color/vacunas_main">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etFechaVacuna"
@@ -81,7 +95,7 @@
                     android:cursorVisible="false"
                     android:focusable="false"
                     android:inputType="none"
-                    android:textColor="#212121" />
+                    android:textColor="@color/pata_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -91,9 +105,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:hint="Notas (opcional)"
-                android:textColorHint="#757575"
-                app:boxStrokeColor="#1565C0"
-                app:hintTextColor="#1565C0">
+                android:textColorHint="@color/pata_text_hint"
+                app:boxStrokeColor="@color/vacunas_main"
+                app:hintTextColor="@color/vacunas_main">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etNotasVacuna"
@@ -102,27 +116,27 @@
                     android:gravity="top"
                     android:inputType="textMultiLine|textCapSentences"
                     android:minLines="3"
-                    android:textColor="#212121" />
+                    android:textColor="@color/pata_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <Button
                 android:id="@+id/btnGuardarVacuna"
+                style="@style/Widget.PataAlDia.Button.Primary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:backgroundTint="#1565C0"
-                android:text="Guardar vacuna"
-                android:textColor="#FFFFFF" />
+                android:backgroundTint="@color/vacunas_main"
+                android:text="Guardar vacuna" />
 
             <Button
                 android:id="@+id/btnCancelarAgregar"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.PataAlDia.Button.Secondary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="Cancelar"
-                android:textColor="#1565C0"
-                app:strokeColor="#1565C0" />
+                android:textColor="@color/vacunas_main"
+                app:strokeColor="@color/vacunas_main" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

@@ -1,24 +1,35 @@
-package com.example.proyecto_1_pataaldia
+package com.example.proyecto_1_pataaldia.ui.mascotas
 
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
-import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.example.proyecto_1_pataaldia.R
+import com.example.proyecto_1_pataaldia.data.DatabaseHelper
+import com.example.proyecto_1_pataaldia.models.Mascota
+import com.example.proyecto_1_pataaldia.utils.aplicarInsetsSistema
+import com.example.proyecto_1_pataaldia.utils.limpiarErrorAlEscribir
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 
 /**
  * Actividad para editar un registro existente de Mascota en SQLite.
- * Recibe el ID mediante Intent, precarga la información actual en los campos EditText
+ * Recibe el ID mediante Intent, precarga la información actual en los campos
  * y actualiza únicamente el registro correspondiente sin crear duplicados.
  */
 class EditarMascotaActivity : AppCompatActivity() {
 
     private lateinit var dbHelper: DatabaseHelper
-    private lateinit var etEditarNombreMascota: EditText
-    private lateinit var etEditarEspecieMascota: EditText
-    private lateinit var etEditarEdadMascota: EditText
-    private lateinit var etEditarPesoMascota: EditText
-    private lateinit var etEditarNotasMascota: EditText
+    private lateinit var tilEditarNombreMascota: TextInputLayout
+    private lateinit var tilEditarEspecieMascota: TextInputLayout
+    private lateinit var tilEditarEdadMascota: TextInputLayout
+    private lateinit var tilEditarPesoMascota: TextInputLayout
+    private lateinit var etEditarNombreMascota: TextInputEditText
+    private lateinit var etEditarEspecieMascota: TextInputEditText
+    private lateinit var etEditarEdadMascota: TextInputEditText
+    private lateinit var etEditarPesoMascota: TextInputEditText
+    private lateinit var etEditarNotasMascota: TextInputEditText
     private lateinit var btnGuardarCambiosMascota: Button
     private lateinit var btnCancelarEditarMascota: Button
 
@@ -27,9 +38,14 @@ class EditarMascotaActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_editar_mascota)
+        findViewById<View>(R.id.editarMascotaRoot).aplicarInsetsSistema()
 
         // Inicialización de base de datos y componentes del formulario
         dbHelper = DatabaseHelper(this)
+        tilEditarNombreMascota = findViewById(R.id.tilEditarNombreMascota)
+        tilEditarEspecieMascota = findViewById(R.id.tilEditarEspecieMascota)
+        tilEditarEdadMascota = findViewById(R.id.tilEditarEdadMascota)
+        tilEditarPesoMascota = findViewById(R.id.tilEditarPesoMascota)
         etEditarNombreMascota = findViewById(R.id.etEditarNombreMascota)
         etEditarEspecieMascota = findViewById(R.id.etEditarEspecieMascota)
         etEditarEdadMascota = findViewById(R.id.etEditarEdadMascota)
@@ -37,6 +53,11 @@ class EditarMascotaActivity : AppCompatActivity() {
         etEditarNotasMascota = findViewById(R.id.etEditarNotasMascota)
         btnGuardarCambiosMascota = findViewById(R.id.btnGuardarCambiosMascota)
         btnCancelarEditarMascota = findViewById(R.id.btnCancelarEditarMascota)
+
+        tilEditarNombreMascota.limpiarErrorAlEscribir()
+        tilEditarEspecieMascota.limpiarErrorAlEscribir()
+        tilEditarEdadMascota.limpiarErrorAlEscribir()
+        tilEditarPesoMascota.limpiarErrorAlEscribir()
 
         // Recepción del ID de la mascota a editar
         mascotaId = intent.getIntExtra("MASCOTA_ID", -1)
@@ -88,40 +109,49 @@ class EditarMascotaActivity : AppCompatActivity() {
         val pesoStr = etEditarPesoMascota.text.toString().trim()
         val notas = etEditarNotasMascota.text.toString().trim()
 
-        // Validación estricta de campos obligatorios
-        if (nombre.isEmpty() || especie.isEmpty() || edadStr.isEmpty()) {
-            Toast.makeText(
-                this,
-                "Advertencia: Los campos Nombre, Especie y Edad son obligatorios.",
-                Toast.LENGTH_SHORT
-            ).show()
-            return
+        var valido = true
+
+        if (nombre.isEmpty()) {
+            tilEditarNombreMascota.error = "El nombre de la mascota es obligatorio"
+            valido = false
+        } else {
+            tilEditarNombreMascota.error = null
+        }
+
+        if (especie.isEmpty()) {
+            tilEditarEspecieMascota.error = "La especie es obligatoria"
+            valido = false
+        } else {
+            tilEditarEspecieMascota.error = null
         }
 
         val edad = edadStr.toIntOrNull()
-        if (edad == null || edad < 0) {
-            Toast.makeText(
-                this,
-                "Advertencia: Ingrese una edad válida en años.",
-                Toast.LENGTH_SHORT
-            ).show()
-            return
+        if (edadStr.isEmpty()) {
+            tilEditarEdadMascota.error = "La edad es obligatoria"
+            valido = false
+        } else if (edad == null || edad < 0) {
+            tilEditarEdadMascota.error = "Ingresa una edad válida en años"
+            valido = false
+        } else {
+            tilEditarEdadMascota.error = null
         }
 
         val peso = if (pesoStr.isEmpty()) {
+            tilEditarPesoMascota.error = null
             0.0
         } else {
             val pesoConvertido = pesoStr.toDoubleOrNull()
             if (pesoConvertido == null || pesoConvertido < 0.0) {
-                Toast.makeText(
-                    this,
-                    "Advertencia: Ingrese un peso válido en kilogramos.",
-                    Toast.LENGTH_SHORT
-                ).show()
-                return
+                tilEditarPesoMascota.error = "Ingresa un peso válido en kilogramos"
+                valido = false
+                0.0
+            } else {
+                tilEditarPesoMascota.error = null
+                pesoConvertido
             }
-            pesoConvertido
         }
+
+        if (!valido || edad == null) return
 
         // Creación del objeto Mascota conservando el ID original para no duplicar registros
         val mascotaActualizada = Mascota(
@@ -148,5 +178,10 @@ class EditarMascotaActivity : AppCompatActivity() {
                 Toast.LENGTH_SHORT
             ).show()
         }
+    }
+
+    override fun onDestroy() {
+        dbHelper.close()
+        super.onDestroy()
     }
 }
