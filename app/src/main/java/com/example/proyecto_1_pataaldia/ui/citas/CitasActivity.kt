@@ -1,11 +1,15 @@
 package com.example.proyecto_1_pataaldia.ui.citas
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.widget.doOnTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -14,15 +18,19 @@ import com.example.proyecto_1_pataaldia.adapters.CitaAdapter
 import com.example.proyecto_1_pataaldia.data.DatabaseHelper
 import com.example.proyecto_1_pataaldia.models.Cita
 import com.example.proyecto_1_pataaldia.utils.NavUtils
+import com.example.proyecto_1_pataaldia.utils.abrirVeterinariasCercanasEnMapa
 import com.example.proyecto_1_pataaldia.utils.aplicarInsetsSistema
 import com.example.proyecto_1_pataaldia.utils.citaYaPaso
+import com.example.proyecto_1_pataaldia.utils.obtenerUbicacionGpsActual
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 
-/** Pantalla de agenda: muestra en un RecyclerView las citas veterinarias con búsqueda y filtros. */
+/** Pantalla de agenda: muestra en un RecyclerView las citas veterinarias con búsqueda, filtros y acceso a Google Maps. */
 class CitasActivity : AppCompatActivity() {
 
     private lateinit var dbHelper: DatabaseHelper
+    private lateinit var rootView: View
     private lateinit var adapter: CitaAdapter
     private lateinit var rvCitas: RecyclerView
     private lateinit var tvResumen: TextView
@@ -32,12 +40,29 @@ class CitasActivity : AppCompatActivity() {
 
     private var textoBusqueda: String = ""
     private var categoriaSeleccionada: String = "Todas"
+    private var cancelarSolicitudGps: (() -> Unit)? = null
+
+    private val solicitarPermisosUbicacion =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permisos ->
+            val concedido = permisos[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+                permisos[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+            if (concedido) {
+                buscarVeterinariasCercanas()
+            } else {
+                Snackbar.make(
+                    rootView,
+                    "Permiso de ubicación denegado. Actívalo para buscar veterinarias cercanas.",
+                    Snackbar.LENGTH_LONG
+                ).show()
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_citas)
         NavUtils.setup(this, R.id.nav_citas)
-        findViewById<View>(R.id.citasRoot).aplicarInsetsSistema()
+        rootView = findViewById(R.id.citasRoot)
+        rootView.aplicarInsetsSistema()
 
         dbHelper = DatabaseHelper(this)
         tvResumen = findViewById(R.id.tvResumenCitas)
@@ -72,8 +97,41 @@ class CitasActivity : AppCompatActivity() {
             cargarCitas()
         }
 
+        findViewById<Button>(R.id.btnVeterinariasCercanas).setOnClickListener {
+            verificarPermisosYBuscarVeterinarias()
+        }
+
         findViewById<Button>(R.id.btnAgregarCitaLista).setOnClickListener {
             startActivity(Intent(this, AgregarCitaActivity::class.java))
+        }
+    }
+
+    /** Verifica permisos de ubicación en tiempo de ejecución antes de abrir veterinarias cercanas en Maps. */
+    private fun verificarPermisosYBuscarVeterinarias() {
+        val permisoFino = ContextCompat.checkSelfPermission(
+            this, Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        val permisoAproximado = ContextCompat.checkSelfPermission(
+            this, Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (permisoFino || permisoAproximado) {
+            buscarVeterinariasCercanas()
+        } else {
+            solicitarPermisosUbicacion.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
+        }
+    }
+
+    /** Obtiene las coordenadas GPS reales del dispositivo y abre Google Maps buscando veterinarias cercanas. */
+    private fun buscarVeterinariasCercanas() {
+        cancelarSolicitudGps?.invoke()
+        cancelarSolicitudGps = obtenerUbicacionGpsActual(this, rootView) { latitud, longitud ->
+            abrirVeterinariasCercanasEnMapa(this, rootView, latitud, longitud)
         }
     }
 
@@ -116,6 +174,7 @@ class CitasActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        cancelarSolicitudGps?.invoke()
         dbHelper.close()
         super.onDestroy()
     }

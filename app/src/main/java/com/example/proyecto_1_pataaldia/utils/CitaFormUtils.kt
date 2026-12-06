@@ -2,10 +2,13 @@ package com.example.proyecto_1_pataaldia.utils
 
 import android.annotation.SuppressLint
 import android.app.DatePickerDialog
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.view.LayoutInflater
@@ -178,6 +181,74 @@ fun obtenerUbicacionGpsActual(
 
     handler.postDelayed(timeoutRunnable, TIMEOUT_GPS_MS)
     return cancelar
+}
+
+// ---------------------------------------------------------------------------------------------
+// Apertura de Google Maps mediante Intent (con respaldo en navegador web)
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Abre Google Maps buscando veterinarias cercanas a las coordenadas dadas.
+ * Si Google Maps no está instalado, abre automáticamente la búsqueda en el navegador web.
+ */
+fun abrirVeterinariasCercanasEnMapa(
+    context: Context,
+    anchorView: View,
+    latitud: Double,
+    longitud: Double
+) {
+    val uriMaps = Uri.parse("geo:$latitud,$longitud?q=veterinaria")
+    val intentMaps = Intent(Intent.ACTION_VIEW, uriMaps).apply {
+        setPackage("com.google.android.apps.maps")
+    }
+    try {
+        context.startActivity(intentMaps)
+    } catch (_: ActivityNotFoundException) {
+        val uriWeb = Uri.parse("https://www.google.com/maps/search/veterinaria/@$latitud,$longitud,15z")
+        val intentWeb = Intent(Intent.ACTION_VIEW, uriWeb)
+        try {
+            context.startActivity(intentWeb)
+        } catch (_: ActivityNotFoundException) {
+            Snackbar.make(
+                anchorView,
+                "No se encontró Google Maps ni un navegador disponible para abrir el mapa.",
+                Snackbar.LENGTH_LONG
+            ).show()
+        }
+    }
+}
+
+/**
+ * Abre Google Maps marcando con un pin la ubicación exacta de la clínica veterinaria de la cita.
+ * Si Google Maps no está instalado, abre la ubicación en el navegador web.
+ */
+fun abrirUbicacionCitaEnMapa(
+    context: Context,
+    anchorView: View,
+    latitud: Double,
+    longitud: Double,
+    nombreClinica: String
+) {
+    val etiqueta = Uri.encode(nombreClinica)
+    val uriMaps = Uri.parse("geo:$latitud,$longitud?q=$latitud,$longitud($etiqueta)")
+    val intentMaps = Intent(Intent.ACTION_VIEW, uriMaps).apply {
+        setPackage("com.google.android.apps.maps")
+    }
+    try {
+        context.startActivity(intentMaps)
+    } catch (_: ActivityNotFoundException) {
+        val uriWeb = Uri.parse("https://www.google.com/maps/search/?api=1&query=$latitud,$longitud")
+        val intentWeb = Intent(Intent.ACTION_VIEW, uriWeb)
+        try {
+            context.startActivity(intentWeb)
+        } catch (_: ActivityNotFoundException) {
+            Snackbar.make(
+                anchorView,
+                "No se encontró Google Maps ni un navegador disponible para abrir el mapa.",
+                Snackbar.LENGTH_LONG
+            ).show()
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------------------------

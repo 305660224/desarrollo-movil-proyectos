@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.example.proyecto_1_pataaldia.R
 import com.example.proyecto_1_pataaldia.data.DatabaseHelper
 import com.example.proyecto_1_pataaldia.models.Cita
+import com.example.proyecto_1_pataaldia.utils.abrirUbicacionCitaEnMapa
 import com.example.proyecto_1_pataaldia.utils.aplicarInsetsSistema
 import com.example.proyecto_1_pataaldia.utils.estadoDeCita
 import com.example.proyecto_1_pataaldia.utils.fechaCitaParaMostrar
@@ -18,7 +19,7 @@ import com.example.proyecto_1_pataaldia.utils.horaCitaParaMostrar
 import com.google.android.material.snackbar.Snackbar
 import java.util.Locale
 
-/** Pantalla de detalle de una cita, con categoría, ubicación GPS y opciones para editar o cancelar. */
+/** Pantalla de detalle de una cita, con categoría, ubicación GPS, apertura en Google Maps y opciones CRUD. */
 class DetalleCitaActivity : AppCompatActivity() {
 
     private lateinit var dbHelper: DatabaseHelper
@@ -29,6 +30,7 @@ class DetalleCitaActivity : AppCompatActivity() {
     private lateinit var tvFecha: TextView
     private lateinit var tvHora: TextView
     private lateinit var tvUbicacion: TextView
+    private lateinit var btnVerMapaCita: Button
     private lateinit var tvEstado: TextView
 
     private var citaId: Int = -1
@@ -49,6 +51,7 @@ class DetalleCitaActivity : AppCompatActivity() {
         tvFecha = findViewById(R.id.tvDetalleCitaFecha)
         tvHora = findViewById(R.id.tvDetalleCitaHora)
         tvUbicacion = findViewById(R.id.tvDetalleCitaUbicacion)
+        btnVerMapaCita = findViewById(R.id.btnVerMapaCita)
         tvEstado = findViewById(R.id.tvDetalleCitaEstado)
 
         findViewById<Button>(R.id.btnEditarCita).setOnClickListener {
@@ -81,10 +84,18 @@ class DetalleCitaActivity : AppCompatActivity() {
         tvFecha.text = fechaCitaParaMostrar(cita.fechaHora)
         tvHora.text = horaCitaParaMostrar(cita.fechaHora)
 
-        tvUbicacion.text = if (cita.latitud != null && cita.longitud != null) {
-            String.format(Locale.US, "Latitud: %.6f, Longitud: %.6f", cita.latitud, cita.longitud)
+        val latitud = cita.latitud
+        val longitud = cita.longitud
+        if (latitud != null && longitud != null) {
+            tvUbicacion.text = String.format(Locale.US, "Latitud: %.6f, Longitud: %.6f", latitud, longitud)
+            btnVerMapaCita.visibility = View.VISIBLE
+            btnVerMapaCita.setOnClickListener {
+                abrirUbicacionCitaEnMapa(this, rootView, latitud, longitud, cita.veterinaria)
+            }
         } else {
-            "No registrada"
+            tvUbicacion.text = "No registrada"
+            btnVerMapaCita.visibility = View.GONE
+            btnVerMapaCita.setOnClickListener(null)
         }
 
         val estado = estadoDeCita(cita.fechaHora)
