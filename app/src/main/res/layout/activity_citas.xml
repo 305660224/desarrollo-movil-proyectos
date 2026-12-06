@@ -165,21 +165,11 @@
             android:visibility="gone" />
 
         <Button
-            android:id="@+id/btnVeterinariasCercanas"
-            style="@style/Widget.PataAlDia.Button.Secondary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Buscar veterinarias cercanas"
-            android:textColor="@color/citas_main"
-            app:strokeColor="@color/citas_main" />
-
-        <Button
             android:id="@+id/btnAgregarCitaLista"
             style="@style/Widget.PataAlDia.Button.Primary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="12dp"
             android:backgroundTint="@color/citas_main"
             android:text="+ Agendar cita" />
     </LinearLayout>

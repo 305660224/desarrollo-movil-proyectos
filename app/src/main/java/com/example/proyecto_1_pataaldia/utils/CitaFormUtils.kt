@@ -6,10 +6,13 @@ import android.app.DatePickerDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.location.Address
+import android.location.Geocoder
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.LayoutInflater
@@ -24,6 +27,7 @@ import com.example.proyecto_1_pataaldia.R
 import com.example.proyecto_1_pataaldia.data.DatabaseHelper
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputLayout
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -32,16 +36,19 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** Categorías disponibles para clasificar una cita veterinaria. */
 val CATEGORIAS_CITA = listOf("Control", "Vacunación", "Emergencia")
 
-/** Modelo ligero de una clínica veterinaria cercana obtenida desde OpenStreetMap (Overpass API). */
+/** Modelo ligero de una clínica veterinaria cercana obtenida mediante geocodificación/OpenStreetMap. */
 data class VeterinariaCercana(
     val nombre: String,
     val latitud: Double,
     val longitud: Double,
-    val distanciaMetros: Float
+    val distanciaMetros: Float,
+    val referencia: String = ""
 )
 
 /** Formato en que se guarda la fecha y hora de la cita en SQLite (se ordena bien como texto). */
@@ -273,140 +280,293 @@ private fun formatearDistancia(distanciaMetros: Float): String {
     }
 }
 
+/** Radio máximo (en metros) para considerar resultados cercanos al usuario (40 km). */
+private const val RADIO_MAXIMO_METROS = 40_000f
+
+/** Distancia mínima (en metros) para evitar resultados duplicados en la misma ubicación. */
+private const val DISTANCIA_DUPLICADO_METROS = 50f
+
+/** Realiza una petición HTTP GET ligera y devuelve el cuerpo de respuesta si el código es 200 OK. */
+private fun ejecutarHttpGet(urlStr: String): String? {
+    val connection = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+        requestMethod = "GET"
+        connectTimeout = 8_000
+        readTimeout = 8_000
+        setRequestProperty("User-Agent", "PataAlDiaAndroidApp/1.0")
+    }
+    return try {
+        if (connection.responseCode == HttpURLConnection.HTTP_OK) {
+            connection.inputStream.bufferedReader().use { it.readText() }
+        } else {
+            null
+        }
+    } finally {
+        connection.disconnect()
+    }
+}
+
+/** Fuente 1: Photon API (OpenStreetMap, rápida y estable). */
+private fun buscarEnPhoton(query: String, latUsuario: Double, lonUsuario: Double): List<VeterinariaCercana> {
+    val resultados = mutableListOf<VeterinariaCercana>()
+    val encoded = URLEncoder.encode(query, "UTF-8")
+    val url = "https://photon.komoot.io/api/?q=$encoded&lat=$latUsuario&lon=$lonUsuario&limit=15"
+    val body = runCatching { ejecutarHttpGet(url) }.getOrNull() ?: return emptyList()
+
+    val features = runCatching { JSONObject(body).optJSONArray("features") }.getOrNull()
+        ?: return emptyList()
+    val distanciaBuffer = FloatArray(1)
+
+    for (i in 0 until features.length()) {
+        val feature = features.optJSONObject(i) ?: continue
+        val coords = feature.optJSONObject("geometry")?.optJSONArray("coordinates") ?: continue
+        if (coords.length() < 2) continue
+        // GeoJSON usa orden [longitud, latitud]
+        val lon = coords.optDouble(0, Double.NaN)
+        val lat = coords.optDouble(1, Double.NaN)
+        if (lat.isNaN() || lon.isNaN()) continue
+
+        Location.distanceBetween(latUsuario, lonUsuario, lat, lon, distanciaBuffer)
+        if (distanciaBuffer[0] > RADIO_MAXIMO_METROS) continue
+
+        val props = feature.optJSONObject("properties")
+        val nombreRaw = props?.optString("name")?.trim().orEmpty()
+        val street = props?.optString("street")?.trim().orEmpty()
+        val city = props?.optString("city")?.trim().orEmpty()
+        val nombre = nombreRaw.ifBlank { street.ifBlank { "Clínica veterinaria" } }
+        val referencia = when {
+            city.isNotBlank() && !nombre.equals(city, ignoreCase = true) -> city
+            street.isNotBlank() && !nombre.equals(street, ignoreCase = true) -> street
+            else -> ""
+        }
+
+        resultados.add(
+            VeterinariaCercana(
+                nombre = nombre,
+                latitud = lat,
+                longitud = lon,
+                distanciaMetros = distanciaBuffer[0],
+                referencia = referencia
+            )
+        )
+    }
+    return resultados
+}
+
+/** Fuente 2: Nominatim API (respaldo HTTP acotado al área cercana). */
+private fun buscarEnNominatim(query: String, latUsuario: Double, lonUsuario: Double): List<VeterinariaCercana> {
+    val resultados = mutableListOf<VeterinariaCercana>()
+    val encoded = URLEncoder.encode(query, "UTF-8")
+    val viewbox = String.format(
+        Locale.US,
+        "%.6f,%.6f,%.6f,%.6f",
+        lonUsuario - 0.3,
+        latUsuario + 0.3,
+        lonUsuario + 0.3,
+        latUsuario - 0.3
+    )
+    val url = "https://nominatim.openstreetmap.org/search?q=$encoded&format=json&limit=15" +
+        "&lat=$latUsuario&lon=$lonUsuario&viewbox=$viewbox&bounded=1"
+    val body = runCatching { ejecutarHttpGet(url) }.getOrNull() ?: return emptyList()
+
+    val array = runCatching { JSONArray(body) }.getOrNull() ?: return emptyList()
+    val distanciaBuffer = FloatArray(1)
+
+    for (i in 0 until array.length()) {
+        val obj = array.optJSONObject(i) ?: continue
+        val lat = obj.optString("lat").toDoubleOrNull() ?: continue
+        val lon = obj.optString("lon").toDoubleOrNull() ?: continue
+
+        Location.distanceBetween(latUsuario, lonUsuario, lat, lon, distanciaBuffer)
+        if (distanciaBuffer[0] > RADIO_MAXIMO_METROS) continue
+
+        val displayName = obj.optString("display_name").trim()
+        val partes = displayName.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+        val nombre = partes.firstOrNull()?.ifBlank { "Clínica veterinaria" } ?: "Clínica veterinaria"
+        val referencia = partes.getOrNull(1).orEmpty()
+
+        resultados.add(
+            VeterinariaCercana(
+                nombre = nombre,
+                latitud = lat,
+                longitud = lon,
+                distanciaMetros = distanciaBuffer[0],
+                referencia = referencia
+            )
+        )
+    }
+    return resultados
+}
+
+/** Fuente 3: Geocoder nativo del dispositivo (respaldo final compatible con API 24..37). */
+private fun buscarEnGeocoder(
+    context: Context,
+    query: String,
+    latUsuario: Double,
+    lonUsuario: Double
+): List<VeterinariaCercana> {
+    if (!Geocoder.isPresent()) return emptyList()
+    val geocoder = Geocoder(context, Locale.getDefault())
+    val direcciones: List<Address> = runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val latch = CountDownLatch(1)
+            var lista: List<Address> = emptyList()
+            geocoder.getFromLocationName(
+                query,
+                10,
+                latUsuario - 0.3,
+                lonUsuario - 0.3,
+                latUsuario + 0.3,
+                lonUsuario + 0.3
+            ) { result ->
+                lista = result
+                latch.countDown()
+            }
+            latch.await(5, TimeUnit.SECONDS)
+            lista
+        } else {
+            @Suppress("DEPRECATION")
+            geocoder.getFromLocationName(
+                query,
+                10,
+                latUsuario - 0.3,
+                lonUsuario - 0.3,
+                latUsuario + 0.3,
+                lonUsuario + 0.3
+            ).orEmpty()
+        }
+    }.getOrDefault(emptyList())
+
+    val distanciaBuffer = FloatArray(1)
+    return direcciones.mapNotNull { dir ->
+        val lat = dir.latitude
+        val lon = dir.longitude
+        Location.distanceBetween(latUsuario, lonUsuario, lat, lon, distanciaBuffer)
+        if (distanciaBuffer[0] > RADIO_MAXIMO_METROS) return@mapNotNull null
+
+        val linea0 = dir.getAddressLine(0)?.substringBefore(",")?.trim().orEmpty()
+        val nombre = dir.featureName?.trim().orEmpty()
+            .ifBlank { linea0 }
+            .ifBlank { "Clínica veterinaria" }
+        val referencia = dir.locality?.trim().orEmpty()
+
+        VeterinariaCercana(
+            nombre = nombre,
+            latitud = lat,
+            longitud = lon,
+            distanciaMetros = distanciaBuffer[0],
+            referencia = referencia
+        )
+    }
+}
+
+/** Elimina duplicados (mismo nombre o distancia < 50 m), ordena por distancia y limita a 15 resultados. */
+private fun depurarYOrdenarVeterinarias(lista: List<VeterinariaCercana>): List<VeterinariaCercana> {
+    val ordenadas = lista.sortedBy { it.distanciaMetros }
+    val unicas = mutableListOf<VeterinariaCercana>()
+    val distEntre = FloatArray(1)
+
+    for (candidata in ordenadas) {
+        val esDuplicada = unicas.any { existente ->
+            if (existente.nombre.equals(candidata.nombre, ignoreCase = true)) {
+                true
+            } else {
+                Location.distanceBetween(
+                    existente.latitud, existente.longitud,
+                    candidata.latitud, candidata.longitud,
+                    distEntre
+                )
+                distEntre[0] < DISTANCIA_DUPLICADO_METROS
+            }
+        }
+        if (!esDuplicada) {
+            unicas.add(candidata)
+            if (unicas.size >= 15) break
+        }
+    }
+    return unicas
+}
+
 /**
- * Consulta veterinarias cercanas (radio de 15 km) en OpenStreetMap Overpass API usando
- * [HttpURLConnection] en un hilo secundario, las ordena por distancia real y muestra un
- * [AlertDialog] para seleccionar una clínica o usar la ubicación actual del usuario.
+ * Busca veterinarias cercanas en cadena (Photon → Nominatim → Geocoder) desde un hilo secundario.
+ * Si [nombreEscrito] no está vacío, prioriza la búsqueda por ese nombre; de lo contrario busca "veterinaria".
+ * Muestra un [AlertDialog] con el botón "Cancelar" siempre al final.
  */
 fun buscarVeterinariasCercanas(
     context: Context,
     anchorView: View,
     latUsuario: Double,
     lonUsuario: Double,
+    nombreEscrito: String = "",
     onSeleccionada: (nombre: String?, latitud: Double, longitud: Double) -> Unit
 ) {
+    val query = if (nombreEscrito.isNotBlank()) nombreEscrito.trim() else "veterinaria"
     Snackbar.make(anchorView, "Buscando veterinarias cercanas...", Snackbar.LENGTH_SHORT).show()
 
     Thread {
-        var errorConexion = false
-        val resultados = mutableListOf<VeterinariaCercana>()
-
-        try {
-            val query = "[out:json][timeout:10];(" +
-                "node[\"amenity\"=\"veterinary\"](around:15000,$latUsuario,$lonUsuario);" +
-                "way[\"amenity\"=\"veterinary\"](around:15000,$latUsuario,$lonUsuario);" +
-                ");out center;"
-            val encodedQuery = URLEncoder.encode(query, "UTF-8")
-            val url = URL("https://overpass-api.de/api/interpreter?data=$encodedQuery")
-
-            val connection = (url.openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 10_000
-                readTimeout = 10_000
-                setRequestProperty("User-Agent", "PataAlDiaAndroidApp/1.0")
-            }
-
-            try {
-                if (connection.responseCode == HttpURLConnection.HTTP_OK) {
-                    val respuesta = connection.inputStream.bufferedReader().use { it.readText() }
-                    val json = JSONObject(respuesta)
-                    val elements = json.optJSONArray("elements")
-                    val distanciaBuffer = FloatArray(1)
-
-                    if (elements != null) {
-                        for (i in 0 until elements.length()) {
-                            val elem = elements.optJSONObject(i) ?: continue
-                            val lat: Double
-                            val lon: Double
-                            if (elem.has("lat") && elem.has("lon")) {
-                                lat = elem.optDouble("lat", Double.NaN)
-                                lon = elem.optDouble("lon", Double.NaN)
-                            } else {
-                                val center = elem.optJSONObject("center") ?: continue
-                                lat = center.optDouble("lat", Double.NaN)
-                                lon = center.optDouble("lon", Double.NaN)
-                            }
-                            if (lat.isNaN() || lon.isNaN()) continue
-
-                            val tags = elem.optJSONObject("tags")
-                            val nombre = tags?.optString("name")?.trim()
-                                .orEmpty()
-                                .ifBlank { "Clínica veterinaria" }
-
-                            Location.distanceBetween(latUsuario, lonUsuario, lat, lon, distanciaBuffer)
-                            resultados.add(
-                                VeterinariaCercana(
-                                    nombre = nombre,
-                                    latitud = lat,
-                                    longitud = lon,
-                                    distanciaMetros = distanciaBuffer[0]
-                                )
-                            )
-                        }
-                    }
-                } else {
-                    errorConexion = true
-                }
-            } finally {
-                connection.disconnect()
-            }
-        } catch (_: Exception) {
-            errorConexion = true
+        var resultados = buscarEnPhoton(query, latUsuario, lonUsuario)
+        if (resultados.isEmpty()) {
+            resultados = buscarEnNominatim(query, latUsuario, lonUsuario)
+        }
+        if (resultados.isEmpty()) {
+            resultados = buscarEnGeocoder(context, query, latUsuario, lonUsuario)
         }
 
-        val veterinariasOrdenadas = resultados
-            .sortedBy { it.distanciaMetros }
-            .take(15)
+        val veterinariasOrdenadas = depurarYOrdenarVeterinarias(resultados)
 
         Handler(Looper.getMainLooper()).post {
             if (context is Activity && (context.isFinishing || context.isDestroyed)) return@post
 
             if (veterinariasOrdenadas.isNotEmpty()) {
-                val items = veterinariasOrdenadas.map { vet ->
-                    "${vet.nombre} (${formatearDistancia(vet.distanciaMetros)})"
-                }.toTypedArray()
+                val opciones = veterinariasOrdenadas.map { vet ->
+                    val distancia = formatearDistancia(vet.distanciaMetros)
+                    if (vet.referencia.isNotBlank()) {
+                        "${vet.nombre}, ${vet.referencia} ($distancia)"
+                    } else {
+                        "${vet.nombre} ($distancia)"
+                    }
+                } + "📍 Usar mi ubicación actual (visita a domicilio / estoy en la clínica)"
 
                 AlertDialog.Builder(context)
-                    .setTitle("Veterinarias cercanas")
-                    .setItems(items) { _, which ->
-                        val elegida = veterinariasOrdenadas[which]
-                        onSeleccionada(elegida.nombre, elegida.latitud, elegida.longitud)
-                        Snackbar.make(
-                            anchorView,
-                            "Clínica seleccionada: ${elegida.nombre}",
-                            Snackbar.LENGTH_SHORT
-                        ).show()
-                    }
-                    .setNeutralButton("Usar mi ubicación actual") { _, _ ->
-                        onSeleccionada(null, latUsuario, lonUsuario)
-                        Snackbar.make(
-                            anchorView,
-                            "Se guardó tu ubicación actual",
-                            Snackbar.LENGTH_SHORT
-                        ).show()
+                    .setTitle("Selecciona la veterinaria")
+                    .setItems(opciones.toTypedArray()) { _, which ->
+                        if (which < veterinariasOrdenadas.size) {
+                            val elegida = veterinariasOrdenadas[which]
+                            onSeleccionada(elegida.nombre, elegida.latitud, elegida.longitud)
+                            Snackbar.make(
+                                anchorView,
+                                "Clínica seleccionada: ${elegida.nombre}",
+                                Snackbar.LENGTH_SHORT
+                            ).show()
+                        } else {
+                            onSeleccionada(null, latUsuario, lonUsuario)
+                            Snackbar.make(
+                                anchorView,
+                                "Se guardó tu ubicación GPS actual",
+                                Snackbar.LENGTH_SHORT
+                            ).show()
+                        }
                     }
                     .setNegativeButton("Cancelar", null)
                     .show()
             } else {
-                val mensaje = if (errorConexion) {
-                    "No se pudo conectar para buscar veterinarias cercanas. Verifica tu conexión a internet o elige otra opción."
-                } else {
-                    "No se encontraron veterinarias registradas en un radio de 15 km."
-                }
-
+                val opcionesRespaldo = arrayOf(
+                    "Usar mi ubicación GPS actual",
+                    "Abrir Google Maps como referencia"
+                )
                 AlertDialog.Builder(context)
-                    .setTitle("Sin resultados cercanos")
-                    .setMessage(mensaje)
-                    .setPositiveButton("Usar mi ubicación actual") { _, _ ->
-                        onSeleccionada(null, latUsuario, lonUsuario)
-                        Snackbar.make(
-                            anchorView,
-                            "Se guardó tu ubicación actual",
-                            Snackbar.LENGTH_SHORT
-                        ).show()
-                    }
-                    .setNeutralButton("Abrir Google Maps") { _, _ ->
-                        abrirVeterinariasCercanasEnMapa(context, anchorView, latUsuario, lonUsuario)
+                    .setTitle("No se encontraron veterinarias")
+                    .setItems(opcionesRespaldo) { _, which ->
+                        when (which) {
+                            0 -> {
+                                onSeleccionada(null, latUsuario, lonUsuario)
+                                Snackbar.make(
+                                    anchorView,
+                                    "Se guardó tu ubicación GPS actual",
+                                    Snackbar.LENGTH_SHORT
+                                ).show()
+                            }
+                            1 -> abrirVeterinariasCercanasEnMapa(context, anchorView, latUsuario, lonUsuario)
+                        }
                     }
                     .setNegativeButton("Cancelar", null)
                     .show()

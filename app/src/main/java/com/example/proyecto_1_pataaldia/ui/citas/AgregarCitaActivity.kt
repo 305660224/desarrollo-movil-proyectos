@@ -128,8 +128,15 @@ class AgregarCitaActivity : AppCompatActivity() {
     /** Obtiene la ubicación GPS real del dispositivo y busca veterinarias cercanas para seleccionar la clínica. */
     private fun obtenerUbicacionGps() {
         cancelarSolicitudGps?.invoke()
+        val nombreEscrito = etVeterinaria.text?.toString().orEmpty().trim()
         cancelarSolicitudGps = obtenerUbicacionGpsActual(this, rootView) { latUsuario, lonUsuario ->
-            buscarVeterinariasCercanas(this, rootView, latUsuario, lonUsuario) { nombreClinica, latClinica, lonClinica ->
+            buscarVeterinariasCercanas(
+                this,
+                rootView,
+                latUsuario,
+                lonUsuario,
+                nombreEscrito
+            ) { nombreClinica, latClinica, lonClinica ->
                 if (nombreClinica != null) {
                     etVeterinaria.setText(nombreClinica)
                     tilVeterinaria.error = null
