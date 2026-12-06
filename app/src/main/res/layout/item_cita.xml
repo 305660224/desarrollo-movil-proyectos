@@ -3,7 +3,11 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
     android:background="@color/citas_light"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -34,10 +38,25 @@
     </LinearLayout>
 
     <TextView
+        android:id="@+id/tvItemCitaCategoria"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="@color/citas_main"
+        android:paddingStart="8dp"
+        android:paddingTop="2dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="2dp"
+        android:textColor="@color/white"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        tools:text="Control" />
+
+    <TextView
         android:id="@+id/tvItemCitaFechaHora"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="6dp"
         android:textColor="@color/pata_text_secondary"
         android:textSize="14sp"
         tools:text="20/11/2026 a las 10:30 AM" />
@@ -50,4 +69,16 @@
         android:textColor="@color/pata_text_secondary"
         android:textSize="14sp"
         tools:text="Veterinaria San Francisco" />
+
+    <TextView
+        android:id="@+id/tvItemCitaGps"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="📍 Ubicación GPS registrada"
+        android:textColor="@color/citas_dark"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        tools:visibility="visible" />
 </LinearLayout>

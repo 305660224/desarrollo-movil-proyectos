@@ -53,20 +53,103 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="12dp"
             android:textColor="@color/citas_dark"
             android:textSize="14sp"
             android:textStyle="bold"
             tools:text="Tienes 2 citas próximas." />
 
-        <ListView
-            android:id="@+id/lvCitas"
+        <!-- Búsqueda dinámica -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilBuscarCita"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Buscar por motivo o veterinaria..."
+            android:textColorHint="@color/pata_text_hint"
+            app:boxStrokeColor="@color/citas_main"
+            app:endIconMode="clear_text"
+            app:hintTextColor="@color/citas_main">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etBuscarCita"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:textColor="@color/pata_text_primary" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Selector horizontal de categorías -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="12dp"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupCategoriaCita"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipCategoriaTodas"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Todas"
+                    android:textColor="@color/citas_dark"
+                    app:checkedIconTint="@color/citas_dark"
+                    app:chipBackgroundColor="@color/citas_light"
+                    app:chipStrokeColor="@color/citas_main" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipCategoriaControl"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Control"
+                    android:textColor="@color/citas_dark"
+                    app:checkedIconTint="@color/citas_dark"
+                    app:chipBackgroundColor="@color/citas_light"
+                    app:chipStrokeColor="@color/citas_main" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipCategoriaVacunacion"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Vacunación"
+                    android:textColor="@color/citas_dark"
+                    app:checkedIconTint="@color/citas_dark"
+                    app:chipBackgroundColor="@color/citas_light"
+                    app:chipStrokeColor="@color/citas_main" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipCategoriaEmergencia"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Emergencia"
+                    android:textColor="@color/citas_dark"
+                    app:checkedIconTint="@color/citas_dark"
+                    app:chipBackgroundColor="@color/citas_light"
+                    app:chipStrokeColor="@color/citas_main" />
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvCitas"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
             android:clipToPadding="false"
-            android:divider="@android:color/transparent"
-            android:dividerHeight="12dp"
             android:scrollbars="none" />
 
         <TextView
@@ -86,7 +169,7 @@
             style="@style/Widget.PataAlDia.Button.Primary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="12dp"
             android:backgroundTint="@color/citas_main"
             android:text="+ Agendar cita" />
     </LinearLayout>
