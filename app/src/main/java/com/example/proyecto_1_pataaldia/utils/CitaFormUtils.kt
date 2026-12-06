@@ -21,7 +21,9 @@ import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.NumberPicker
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import com.example.proyecto_1_pataaldia.R
 import com.example.proyecto_1_pataaldia.data.DatabaseHelper
@@ -517,37 +519,55 @@ fun buscarVeterinariasCercanas(
             if (context is Activity && (context.isFinishing || context.isDestroyed)) return@post
 
             if (veterinariasOrdenadas.isNotEmpty()) {
-                val opciones = veterinariasOrdenadas.map { vet ->
-                    val distancia = formatearDistancia(vet.distanciaMetros)
-                    if (vet.referencia.isNotBlank()) {
-                        "${vet.nombre}, ${vet.referencia} ($distancia)"
-                    } else {
-                        "${vet.nombre} ($distancia)"
-                    }
-                } + "📍 Usar mi ubicación actual (visita a domicilio / estoy en la clínica)"
+                val inflater = LayoutInflater.from(context)
+                val vistaDialogo = inflater.inflate(R.layout.dialog_veterinarias_cercanas, null as ViewGroup?)
+                val llContenedor = vistaDialogo.findViewById<LinearLayout>(R.id.llContenedorVeterinarias)
 
-                AlertDialog.Builder(context)
+                val dialogo = AlertDialog.Builder(context)
                     .setTitle("Selecciona la veterinaria")
-                    .setItems(opciones.toTypedArray()) { _, which ->
-                        if (which < veterinariasOrdenadas.size) {
-                            val elegida = veterinariasOrdenadas[which]
-                            onSeleccionada(elegida.nombre, elegida.latitud, elegida.longitud)
-                            Snackbar.make(
-                                anchorView,
-                                "Clínica seleccionada: ${elegida.nombre}",
-                                Snackbar.LENGTH_SHORT
-                            ).show()
-                        } else {
-                            onSeleccionada(null, latUsuario, lonUsuario)
-                            Snackbar.make(
-                                anchorView,
-                                "Se guardó tu ubicación GPS actual",
-                                Snackbar.LENGTH_SHORT
-                            ).show()
-                        }
-                    }
+                    .setView(vistaDialogo)
                     .setNegativeButton("Cancelar", null)
-                    .show()
+                    .create()
+
+                for (vet in veterinariasOrdenadas) {
+                    val tarjeta = inflater.inflate(R.layout.item_veterinaria_cercana, llContenedor, false)
+                    tarjeta.findViewById<TextView>(R.id.tvCardVetNombre).text = vet.nombre
+                    tarjeta.findViewById<TextView>(R.id.tvCardVetDetalle).text =
+                        "Distancia aproximada: ${formatearDistancia(vet.distanciaMetros)}"
+                    tarjeta.setOnClickListener {
+                        dialogo.dismiss()
+                        onSeleccionada(vet.nombre, vet.latitud, vet.longitud)
+                        Snackbar.make(
+                            anchorView,
+                            "Clínica seleccionada: ${vet.nombre}",
+                            Snackbar.LENGTH_SHORT
+                        ).show()
+                    }
+                    llContenedor.addView(tarjeta)
+                }
+
+                // Tarjeta adicional al final para usar la ubicación actual del usuario.
+                val tarjetaUbicacionActual = inflater.inflate(
+                    R.layout.item_veterinaria_cercana,
+                    llContenedor,
+                    false
+                )
+                tarjetaUbicacionActual.findViewById<TextView>(R.id.tvCardVetNombre).text =
+                    "📍 Usar mi ubicación actual"
+                tarjetaUbicacionActual.findViewById<TextView>(R.id.tvCardVetDetalle).text =
+                    "Visita a domicilio o ya estoy en la clínica"
+                tarjetaUbicacionActual.setOnClickListener {
+                    dialogo.dismiss()
+                    onSeleccionada(null, latUsuario, lonUsuario)
+                    Snackbar.make(
+                        anchorView,
+                        "Se guardó tu ubicación GPS actual",
+                        Snackbar.LENGTH_SHORT
+                    ).show()
+                }
+                llContenedor.addView(tarjetaUbicacionActual)
+
+                dialogo.show()
             } else {
                 val opcionesRespaldo = arrayOf(
                     "Usar mi ubicación GPS actual",
