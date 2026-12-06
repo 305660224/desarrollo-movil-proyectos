@@ -1,6 +1,7 @@
 package com.example.proyecto_1_pataaldia.utils
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.app.DatePickerDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -23,6 +24,10 @@ import com.example.proyecto_1_pataaldia.R
 import com.example.proyecto_1_pataaldia.data.DatabaseHelper
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputLayout
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -30,6 +35,14 @@ import java.util.Locale
 
 /** Categorías disponibles para clasificar una cita veterinaria. */
 val CATEGORIAS_CITA = listOf("Control", "Vacunación", "Emergencia")
+
+/** Modelo ligero de una clínica veterinaria cercana obtenida desde OpenStreetMap (Overpass API). */
+data class VeterinariaCercana(
+    val nombre: String,
+    val latitud: Double,
+    val longitud: Double,
+    val distanciaMetros: Float
+)
 
 /** Formato en que se guarda la fecha y hora de la cita en SQLite (se ordena bien como texto). */
 private const val FORMATO_FECHA_HORA_BD = "yyyy-MM-dd HH:mm"
@@ -249,6 +262,157 @@ fun abrirUbicacionCitaEnMapa(
             ).show()
         }
     }
+}
+
+/** Formatea una distancia en metros a texto legible (ej. "850 m" o "2.4 km"). */
+private fun formatearDistancia(distanciaMetros: Float): String {
+    return if (distanciaMetros < 1000f) {
+        "${distanciaMetros.toInt()} m"
+    } else {
+        String.format(Locale.US, "%.1f km", distanciaMetros / 1000f)
+    }
+}
+
+/**
+ * Consulta veterinarias cercanas (radio de 15 km) en OpenStreetMap Overpass API usando
+ * [HttpURLConnection] en un hilo secundario, las ordena por distancia real y muestra un
+ * [AlertDialog] para seleccionar una clínica o usar la ubicación actual del usuario.
+ */
+fun buscarVeterinariasCercanas(
+    context: Context,
+    anchorView: View,
+    latUsuario: Double,
+    lonUsuario: Double,
+    onSeleccionada: (nombre: String?, latitud: Double, longitud: Double) -> Unit
+) {
+    Snackbar.make(anchorView, "Buscando veterinarias cercanas...", Snackbar.LENGTH_SHORT).show()
+
+    Thread {
+        var errorConexion = false
+        val resultados = mutableListOf<VeterinariaCercana>()
+
+        try {
+            val query = "[out:json][timeout:10];(" +
+                "node[\"amenity\"=\"veterinary\"](around:15000,$latUsuario,$lonUsuario);" +
+                "way[\"amenity\"=\"veterinary\"](around:15000,$latUsuario,$lonUsuario);" +
+                ");out center;"
+            val encodedQuery = URLEncoder.encode(query, "UTF-8")
+            val url = URL("https://overpass-api.de/api/interpreter?data=$encodedQuery")
+
+            val connection = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 10_000
+                readTimeout = 10_000
+                setRequestProperty("User-Agent", "PataAlDiaAndroidApp/1.0")
+            }
+
+            try {
+                if (connection.responseCode == HttpURLConnection.HTTP_OK) {
+                    val respuesta = connection.inputStream.bufferedReader().use { it.readText() }
+                    val json = JSONObject(respuesta)
+                    val elements = json.optJSONArray("elements")
+                    val distanciaBuffer = FloatArray(1)
+
+                    if (elements != null) {
+                        for (i in 0 until elements.length()) {
+                            val elem = elements.optJSONObject(i) ?: continue
+                            val lat: Double
+                            val lon: Double
+                            if (elem.has("lat") && elem.has("lon")) {
+                                lat = elem.optDouble("lat", Double.NaN)
+                                lon = elem.optDouble("lon", Double.NaN)
+                            } else {
+                                val center = elem.optJSONObject("center") ?: continue
+                                lat = center.optDouble("lat", Double.NaN)
+                                lon = center.optDouble("lon", Double.NaN)
+                            }
+                            if (lat.isNaN() || lon.isNaN()) continue
+
+                            val tags = elem.optJSONObject("tags")
+                            val nombre = tags?.optString("name")?.trim()
+                                .orEmpty()
+                                .ifBlank { "Clínica veterinaria" }
+
+                            Location.distanceBetween(latUsuario, lonUsuario, lat, lon, distanciaBuffer)
+                            resultados.add(
+                                VeterinariaCercana(
+                                    nombre = nombre,
+                                    latitud = lat,
+                                    longitud = lon,
+                                    distanciaMetros = distanciaBuffer[0]
+                                )
+                            )
+                        }
+                    }
+                } else {
+                    errorConexion = true
+                }
+            } finally {
+                connection.disconnect()
+            }
+        } catch (_: Exception) {
+            errorConexion = true
+        }
+
+        val veterinariasOrdenadas = resultados
+            .sortedBy { it.distanciaMetros }
+            .take(15)
+
+        Handler(Looper.getMainLooper()).post {
+            if (context is Activity && (context.isFinishing || context.isDestroyed)) return@post
+
+            if (veterinariasOrdenadas.isNotEmpty()) {
+                val items = veterinariasOrdenadas.map { vet ->
+                    "${vet.nombre} (${formatearDistancia(vet.distanciaMetros)})"
+                }.toTypedArray()
+
+                AlertDialog.Builder(context)
+                    .setTitle("Veterinarias cercanas")
+                    .setItems(items) { _, which ->
+                        val elegida = veterinariasOrdenadas[which]
+                        onSeleccionada(elegida.nombre, elegida.latitud, elegida.longitud)
+                        Snackbar.make(
+                            anchorView,
+                            "Clínica seleccionada: ${elegida.nombre}",
+                            Snackbar.LENGTH_SHORT
+                        ).show()
+                    }
+                    .setNeutralButton("Usar mi ubicación actual") { _, _ ->
+                        onSeleccionada(null, latUsuario, lonUsuario)
+                        Snackbar.make(
+                            anchorView,
+                            "Se guardó tu ubicación actual",
+                            Snackbar.LENGTH_SHORT
+                        ).show()
+                    }
+                    .setNegativeButton("Cancelar", null)
+                    .show()
+            } else {
+                val mensaje = if (errorConexion) {
+                    "No se pudo conectar para buscar veterinarias cercanas. Verifica tu conexión a internet o elige otra opción."
+                } else {
+                    "No se encontraron veterinarias registradas en un radio de 15 km."
+                }
+
+                AlertDialog.Builder(context)
+                    .setTitle("Sin resultados cercanos")
+                    .setMessage(mensaje)
+                    .setPositiveButton("Usar mi ubicación actual") { _, _ ->
+                        onSeleccionada(null, latUsuario, lonUsuario)
+                        Snackbar.make(
+                            anchorView,
+                            "Se guardó tu ubicación actual",
+                            Snackbar.LENGTH_SHORT
+                        ).show()
+                    }
+                    .setNeutralButton("Abrir Google Maps") { _, _ ->
+                        abrirVeterinariasCercanasEnMapa(context, anchorView, latUsuario, lonUsuario)
+                    }
+                    .setNegativeButton("Cancelar", null)
+                    .show()
+            }
+        }
+    }.start()
 }
 
 // ---------------------------------------------------------------------------------------------

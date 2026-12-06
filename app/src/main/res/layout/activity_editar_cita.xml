@@ -207,7 +207,7 @@
                     style="@style/Widget.PataAlDia.Button.Secondary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Obtener ubicación GPS de la clínica"
+                    android:text="Buscar veterinaria cercana (GPS)"
                     android:textColor="@color/citas_main"
                     app:strokeColor="@color/citas_main" />
             </LinearLayout>

@@ -15,6 +15,7 @@ import com.example.proyecto_1_pataaldia.R
 import com.example.proyecto_1_pataaldia.data.DatabaseHelper
 import com.example.proyecto_1_pataaldia.models.Cita
 import com.example.proyecto_1_pataaldia.utils.aplicarInsetsSistema
+import com.example.proyecto_1_pataaldia.utils.buscarVeterinariasCercanas
 import com.example.proyecto_1_pataaldia.utils.citaYaPaso
 import com.example.proyecto_1_pataaldia.utils.configurarSelectorCategoriaCita
 import com.example.proyecto_1_pataaldia.utils.configurarSelectorFechaCita
@@ -146,13 +147,19 @@ class EditarCitaActivity : AppCompatActivity() {
         }
     }
 
-    /** Obtiene coordenadas reales del GPS y actualiza las vistas del formulario. */
+    /** Obtiene la ubicación GPS real del dispositivo y busca veterinarias cercanas para seleccionar la clínica. */
     private fun obtenerUbicacionGps() {
         cancelarSolicitudGps?.invoke()
-        cancelarSolicitudGps = obtenerUbicacionGpsActual(this, rootView) { latitud, longitud ->
-            latitudActual = latitud
-            longitudActual = longitud
-            tvCoordenadas.text = formatearCoordenadasCita(latitud, longitud)
+        cancelarSolicitudGps = obtenerUbicacionGpsActual(this, rootView) { latUsuario, lonUsuario ->
+            buscarVeterinariasCercanas(this, rootView, latUsuario, lonUsuario) { nombreClinica, latClinica, lonClinica ->
+                if (nombreClinica != null) {
+                    etVeterinaria.setText(nombreClinica)
+                    tilVeterinaria.error = null
+                }
+                latitudActual = latClinica
+                longitudActual = lonClinica
+                tvCoordenadas.text = formatearCoordenadasCita(latClinica, lonClinica)
+            }
         }
     }
 
