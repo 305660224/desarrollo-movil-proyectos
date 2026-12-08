@@ -1,27 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Tarjeta de una mascota en el RecyclerView: foto en miniatura + nombre, especie, edad y peso. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
     android:background="@color/pata_primary_light"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="12dp">
 
-    <TextView
-        android:id="@+id/tvItemMascotaNombre"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="@color/pata_primary_dark"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        tools:text="Max" />
+    <!-- Miniatura: la foto se recorta con centerCrop; sin foto se muestra la huella. -->
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/ivItemMascotaFoto"
+        android:layout_width="@dimen/mascota_miniatura"
+        android:layout_height="@dimen/mascota_miniatura"
+        android:background="@color/white"
+        android:contentDescription="Foto de la mascota"
+        android:scaleType="centerCrop"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.PataAlDia.Foto"
+        tools:src="@drawable/ic_paw" />
 
-    <TextView
-        android:id="@+id/tvItemMascotaDetalle"
-        android:layout_width="match_parent"
+    <LinearLayout
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:textColor="@color/pata_text_secondary"
-        android:textSize="14sp"
-        tools:text="Perro · 3 años · 12.5 kg" />
+        android:layout_marginStart="14dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvItemMascotaNombre"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/pata_primary_dark"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            tools:text="Toby" />
+
+        <!-- Etiqueta de la especie (misma idea que la categoría en las tarjetas de citas). -->
+        <TextView
+            android:id="@+id/tvItemMascotaEspecie"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:background="@color/pata_primary"
+            android:paddingStart="8dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="2dp"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            tools:text="Perro" />
+
+        <TextView
+            android:id="@+id/tvItemMascotaDetalle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/pata_text_secondary"
+            android:textSize="14sp"
+            tools:text="3 años · 12.5 kg" />
+    </LinearLayout>
 </LinearLayout>

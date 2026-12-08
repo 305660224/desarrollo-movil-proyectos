@@ -55,4 +55,10 @@
         <item name="android:textSize">13sp</item>
         <item name="android:textStyle">bold</item>
     </style>
+
+    <!-- Esquinas redondeadas para las fotos de las mascotas (ShapeableImageView) -->
+    <style name="ShapeAppearance.PataAlDia.Foto" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
 </resources>

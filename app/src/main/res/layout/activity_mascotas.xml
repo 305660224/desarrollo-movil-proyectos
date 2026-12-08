@@ -49,15 +49,15 @@
             android:layout_marginBottom="16dp"
             android:text="Selecciona una mascota de la lista para ver su detalle, editarla o eliminarla." />
 
-        <ListView
-            android:id="@+id/lvMascotas"
+        <!-- Listado de mascotas (cada tarjeta es item_mascota.xml, ver MascotaAdapter) -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvMascotas"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
             android:clipToPadding="false"
-            android:divider="@android:color/transparent"
-            android:dividerHeight="12dp"
-            android:scrollbars="none" />
+            android:scrollbars="vertical"
+            tools:listitem="@layout/item_mascota" />
 
         <TextView
             android:id="@+id/tvSinMascotas"

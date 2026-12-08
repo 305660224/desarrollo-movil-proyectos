@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Módulo Mascotas: tamaño de la foto en miniatura de cada tarjeta del listado. -->
+    <dimen name="mascota_miniatura">64dp</dimen>
+</resources>
