@@ -60,7 +60,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/mascota_foto_detalle"
                     android:layout_marginBottom="16dp"
-                    android:background="@color/white"
+                    android:background="@color/pata_surface"
                     android:contentDescription="Foto de la mascota"
                     android:scaleType="centerCrop"
                     app:shapeAppearanceOverlay="@style/ShapeAppearance.PataAlDia.Foto"

@@ -68,7 +68,7 @@
                     android:id="@+id/ivFotoMascota"
                     android:layout_width="@dimen/mascota_foto_formulario"
                     android:layout_height="@dimen/mascota_foto_formulario"
-                    android:background="@color/white"
+                    android:background="@color/pata_surface"
                     android:clickable="true"
                     android:contentDescription="Sin foto. Toca para tomar una"
                     android:focusable="true"

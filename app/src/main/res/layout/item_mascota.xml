@@ -19,7 +19,7 @@
         android:id="@+id/ivItemMascotaFoto"
         android:layout_width="@dimen/mascota_miniatura"
         android:layout_height="@dimen/mascota_miniatura"
-        android:background="@color/white"
+        android:background="@color/pata_surface"
         android:contentDescription="Foto de la mascota"
         android:scaleType="centerCrop"
         app:shapeAppearanceOverlay="@style/ShapeAppearance.PataAlDia.Foto"
@@ -54,7 +54,7 @@
             android:paddingTop="2dp"
             android:paddingEnd="8dp"
             android:paddingBottom="2dp"
-            android:textColor="@color/white"
+            android:textColor="@color/pata_on_primary"
             android:textSize="12sp"
             android:textStyle="bold"
             tools:text="Perro" />
