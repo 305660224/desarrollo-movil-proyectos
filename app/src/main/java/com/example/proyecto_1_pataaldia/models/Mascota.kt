@@ -43,5 +43,11 @@ data class Mascota(
 
         /** Opciones del selector de categorías, en el orden en que se muestran. */
         val CATEGORIAS = listOf(CATEGORIA_TODAS) + ESPECIES_PRINCIPALES + CATEGORIA_OTRO
+
+        /**
+         * Opciones del menú desplegable "Especie" en Agregar y Editar.
+         * Conejo, Pez y Otro aparecen en la categoría "Otro" del filtro del listado.
+         */
+        val ESPECIES_FORMULARIO = ESPECIES_PRINCIPALES + listOf("Conejo", "Pez", CATEGORIA_OTRO)
     }
 }

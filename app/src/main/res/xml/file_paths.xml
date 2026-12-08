@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Carpetas que el FileProvider puede compartir con la app de cámara.
+     Solo se comparte filesDir/fotos_mascotas (almacenamiento interno, la foto persiste al cerrar la app). -->
+<paths>
+    <files-path
+        name="fotos_mascotas"
+        path="fotos_mascotas/" />
+</paths>

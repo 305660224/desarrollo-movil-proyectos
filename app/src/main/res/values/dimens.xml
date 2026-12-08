@@ -2,4 +2,10 @@
 <resources>
     <!-- Módulo Mascotas: tamaño de la foto en miniatura de cada tarjeta del listado. -->
     <dimen name="mascota_miniatura">64dp</dimen>
+
+    <!-- Foto en los formularios de Agregar y Editar mascota. -->
+    <dimen name="mascota_foto_formulario">96dp</dimen>
+
+    <!-- Alto de la foto en el detalle (expediente) de la mascota. -->
+    <dimen name="mascota_foto_detalle">220dp</dimen>
 </resources>

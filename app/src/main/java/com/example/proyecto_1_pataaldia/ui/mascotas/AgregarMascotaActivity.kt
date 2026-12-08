@@ -2,22 +2,29 @@ package com.example.proyecto_1_pataaldia.ui.mascotas
 
 import android.os.Bundle
 import android.view.View
+import android.widget.AutoCompleteTextView
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.proyecto_1_pataaldia.R
 import com.example.proyecto_1_pataaldia.data.DatabaseHelper
 import com.example.proyecto_1_pataaldia.models.Mascota
 import com.example.proyecto_1_pataaldia.utils.aplicarInsetsSistema
+import com.example.proyecto_1_pataaldia.utils.configurarSelectorEspecie
 import com.example.proyecto_1_pataaldia.utils.limpiarErrorAlEscribir
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 
 /**
  * Actividad con el formulario para registrar una nueva mascota en SQLite.
- * Incluye validaciones estrictas de campos obligatorios (Nombre, Especie y Edad).
+ * Incluye validaciones estrictas de campos obligatorios (Nombre, Especie y Edad),
+ * menú desplegable de especie y foto opcional tomada con la cámara (Hardware 1).
  */
 class AgregarMascotaActivity : AppCompatActivity() {
+
+    /** Permiso de cámara, captura y archivo de la foto (se crea antes de onCreate). */
+    private val capturaFoto = CapturaFotoMascota(this)
 
     private lateinit var dbHelper: DatabaseHelper
     private lateinit var tilNombreMascota: TextInputLayout
@@ -25,7 +32,7 @@ class AgregarMascotaActivity : AppCompatActivity() {
     private lateinit var tilEdadMascota: TextInputLayout
     private lateinit var tilPesoMascota: TextInputLayout
     private lateinit var etNombreMascota: TextInputEditText
-    private lateinit var etEspecieMascota: TextInputEditText
+    private lateinit var actvEspecieMascota: AutoCompleteTextView
     private lateinit var etEdadMascota: TextInputEditText
     private lateinit var etPesoMascota: TextInputEditText
     private lateinit var etNotasMascota: TextInputEditText
@@ -35,7 +42,8 @@ class AgregarMascotaActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_agregar_mascota)
-        findViewById<View>(R.id.agregarMascotaRoot).aplicarInsetsSistema()
+        val vistaRaiz = findViewById<View>(R.id.agregarMascotaRoot)
+        vistaRaiz.aplicarInsetsSistema()
 
         // Inicialización del helper de base de datos y componentes del formulario
         dbHelper = DatabaseHelper(this)
@@ -44,12 +52,23 @@ class AgregarMascotaActivity : AppCompatActivity() {
         tilEdadMascota = findViewById(R.id.tilEdadMascota)
         tilPesoMascota = findViewById(R.id.tilPesoMascota)
         etNombreMascota = findViewById(R.id.etNombreMascota)
-        etEspecieMascota = findViewById(R.id.etEspecieMascota)
+        actvEspecieMascota = findViewById(R.id.actvEspecieMascota)
         etEdadMascota = findViewById(R.id.etEdadMascota)
         etPesoMascota = findViewById(R.id.etPesoMascota)
         etNotasMascota = findViewById(R.id.etNotasMascota)
         btnGuardarMascota = findViewById(R.id.btnGuardarMascota)
         btnCancelarAgregarMascota = findViewById(R.id.btnCancelarAgregarMascota)
+
+        // Menú desplegable de especie y foto (cámara).
+        actvEspecieMascota.configurarSelectorEspecie()
+        capturaFoto.vincular(
+            ivFoto = findViewById<ImageView>(R.id.ivFotoMascota),
+            btnTomarFoto = findViewById(R.id.btnTomarFotoMascota),
+            btnQuitarFoto = findViewById(R.id.btnQuitarFotoMascota),
+            vistaRaiz = vistaRaiz,
+            fotoGuardada = null,
+            estadoGuardado = savedInstanceState
+        )
 
         tilNombreMascota.limpiarErrorAlEscribir()
         tilEspecieMascota.limpiarErrorAlEscribir()
@@ -72,7 +91,7 @@ class AgregarMascotaActivity : AppCompatActivity() {
      */
     private fun guardarMascota() {
         val nombre = etNombreMascota.text.toString().trim()
-        val especie = etEspecieMascota.text.toString().trim()
+        val especie = actvEspecieMascota.text.toString().trim()
         val edadStr = etEdadMascota.text.toString().trim()
         val pesoStr = etPesoMascota.text.toString().trim()
         val notas = etNotasMascota.text.toString().trim()
@@ -87,7 +106,7 @@ class AgregarMascotaActivity : AppCompatActivity() {
         }
 
         if (especie.isEmpty()) {
-            tilEspecieMascota.error = "La especie es obligatoria"
+            tilEspecieMascota.error = "Elige la especie en el menú"
             valido = false
         } else {
             tilEspecieMascota.error = null
@@ -127,12 +146,14 @@ class AgregarMascotaActivity : AppCompatActivity() {
             especie = especie,
             edad = edad,
             peso = peso,
-            notas = notas
+            notas = notas,
+            fotoUri = capturaFoto.rutaActual // ruta del archivo en filesDir (o null si no tiene foto)
         )
 
         // Inserción en SQLite a través de DatabaseHelper
         val exito = dbHelper.insertarMascota(nuevaMascota)
         if (exito) {
+            capturaFoto.confirmarGuardado()
             Toast.makeText(
                 this,
                 "Mascota registrada exitosamente.",
@@ -148,7 +169,15 @@ class AgregarMascotaActivity : AppCompatActivity() {
         }
     }
 
+    // Guarda qué foto se tomó, por si la pantalla se recrea (girar el teléfono, cámara abierta, etc.).
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        capturaFoto.guardarEstado(outState)
+    }
+
     override fun onDestroy() {
+        // Si se salió sin guardar, se borra la foto que se había tomado.
+        capturaFoto.descartarSiNoSeGuardo()
         dbHelper.close()
         super.onDestroy()
     }

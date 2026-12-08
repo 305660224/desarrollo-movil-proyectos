@@ -10,6 +10,12 @@ import android.widget.ImageView
 import androidx.core.content.ContextCompat
 import com.example.proyecto_1_pataaldia.R
 import java.io.File
+import java.io.FileOutputStream
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.math.max
+import kotlin.math.roundToInt
 
 /*
  * Utilidades para mostrar las fotografías de las mascotas.
@@ -19,6 +25,15 @@ import java.io.File
  */
 
 private const val TAG_FOTOS = "FotoUtils"
+
+/** Carpeta dentro de filesDir donde se guardan las fotos (debe coincidir con res/xml/file_paths.xml). */
+const val CARPETA_FOTOS_MASCOTAS = "fotos_mascotas"
+
+/** Lado más largo (en píxeles) con que se guarda cada foto: suficiente para verla bien y pesa poco. */
+private const val LADO_MAXIMO_FOTO = 1280
+
+/** Calidad JPG con que se guarda la foto (0-100). */
+private const val CALIDAD_JPG = 85
 
 /**
  * Caché en memoria de las miniaturas ya cargadas (hasta ~8 MB).
@@ -95,6 +110,90 @@ private fun rotarSegunExif(bitmap: Bitmap, archivo: File): Bitmap {
     val rotada = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matriz, true)
     if (rotada != bitmap) bitmap.recycle()
     return rotada
+}
+
+/**
+ * Crea (vacío) el archivo donde la cámara guardará la nueva foto:
+ * filesDir/fotos_mascotas/mascota_AAAAMMDD_HHMMSS_mmm.jpg
+ * Al estar en el almacenamiento interno, la foto persiste al cerrar la app y solo esta app puede leerla.
+ */
+fun crearArchivoFotoMascota(filesDir: File): File {
+    val carpeta = File(filesDir, CARPETA_FOTOS_MASCOTAS)
+    if (!carpeta.exists()) carpeta.mkdirs()
+    val marcaTiempo = SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(Date())
+    return File(carpeta, "mascota_$marcaTiempo.jpg")
+}
+
+/**
+ * Prepara la foto recién tomada por la cámara: la reduce a un máximo de 1280 px por lado,
+ * la endereza según el EXIF y la vuelve a guardar como JPG en el mismo archivo.
+ * Así cada foto pesa unos cientos de KB en lugar de varios MB.
+ *
+ * @return true si la foto quedó lista; false si el archivo está vacío o no se pudo procesar.
+ */
+fun procesarFotoCapturada(archivo: File): Boolean {
+    if (!archivo.exists() || archivo.length() == 0L) return false
+    return try {
+        // 1. Leer solo las dimensiones.
+        val opciones = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(archivo.absolutePath, opciones)
+        if (opciones.outWidth <= 0 || opciones.outHeight <= 0) return false
+
+        // 2. Cargarla reducida (potencia de 2) sin bajar de 1280 px en el lado mayor.
+        var reduccion = 1
+        while (max(opciones.outWidth, opciones.outHeight) / (reduccion * 2) >= LADO_MAXIMO_FOTO) {
+            reduccion *= 2
+        }
+        var bitmap = BitmapFactory.decodeFile(
+            archivo.absolutePath,
+            BitmapFactory.Options().apply { inSampleSize = reduccion }
+        ) ?: return false
+
+        // 3. Ajuste fino al tamaño final.
+        val ladoMayor = max(bitmap.width, bitmap.height)
+        if (ladoMayor > LADO_MAXIMO_FOTO) {
+            val escala = LADO_MAXIMO_FOTO.toFloat() / ladoMayor
+            val escalada = Bitmap.createScaledBitmap(
+                bitmap,
+                (bitmap.width * escala).roundToInt(),
+                (bitmap.height * escala).roundToInt(),
+                true
+            )
+            if (escalada != bitmap) bitmap.recycle()
+            bitmap = escalada
+        }
+
+        // 4. Enderezar (se lee el EXIF del archivo original ANTES de sobrescribirlo).
+        bitmap = rotarSegunExif(bitmap, archivo)
+
+        // 5. Guardar el resultado en el mismo archivo.
+        FileOutputStream(archivo).use { salida ->
+            bitmap.compress(Bitmap.CompressFormat.JPEG, CALIDAD_JPG, salida)
+        }
+        bitmap.recycle()
+        olvidarFotoEnCache(archivo.absolutePath)
+        true
+    } catch (e: Exception) {
+        Log.e(TAG_FOTOS, "No se pudo procesar la foto ${archivo.absolutePath}", e)
+        false
+    } catch (e: OutOfMemoryError) {
+        Log.e(TAG_FOTOS, "Sin memoria al procesar la foto ${archivo.absolutePath}", e)
+        false
+    }
+}
+
+/**
+ * Borra del almacenamiento interno la foto de una mascota (al reemplazarla, quitarla o eliminar la mascota).
+ * Por seguridad solo borra archivos que estén dentro de la carpeta fotos_mascotas.
+ */
+fun borrarFotoMascota(ruta: String?) {
+    if (ruta.isNullOrBlank()) return
+    val archivo = File(ruta.removePrefix("file://"))
+    if (archivo.parentFile?.name != CARPETA_FOTOS_MASCOTAS) return
+    olvidarFotoEnCache(ruta)
+    if (archivo.exists() && !archivo.delete()) {
+        Log.w(TAG_FOTOS, "No se pudo borrar la foto $ruta")
+    }
 }
 
 /** Borra de la caché las miniaturas de esa foto (por ejemplo, al reemplazarla o eliminarla). */
