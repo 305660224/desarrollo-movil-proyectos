@@ -54,6 +54,18 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
+                <!-- Foto de la mascota (centerCrop) o ícono por defecto si no tiene foto -->
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/ivDetalleFoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/mascota_foto_detalle"
+                    android:layout_marginBottom="16dp"
+                    android:background="@color/white"
+                    android:contentDescription="Foto de la mascota"
+                    android:scaleType="centerCrop"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.PataAlDia.Foto"
+                    tools:src="@drawable/ic_paw" />
+
                 <TextView
                     style="@style/Widget.PataAlDia.DetailLabel"
                     android:layout_width="wrap_content"

@@ -53,6 +53,67 @@
                 android:layout_marginBottom="20dp"
                 android:text="Registra una nueva mascota en tu expediente. Nombre, especie y edad son obligatorios." />
 
+            <!-- Hardware 1 — Cámara: foto de la mascota (opcional) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:background="@color/pata_primary_light"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="12dp">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/ivFotoMascota"
+                    android:layout_width="@dimen/mascota_foto_formulario"
+                    android:layout_height="@dimen/mascota_foto_formulario"
+                    android:background="@color/white"
+                    android:clickable="true"
+                    android:contentDescription="Sin foto. Toca para tomar una"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:scaleType="centerCrop"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.PataAlDia.Foto"
+                    tools:src="@drawable/ic_paw" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Widget.PataAlDia.DetailLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Foto (opcional)"
+                        android:textColor="@color/pata_primary" />
+
+                    <Button
+                        android:id="@+id/btnTomarFotoMascota"
+                        style="@style/Widget.PataAlDia.Button.Secondary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Tomar foto"
+                        android:textColor="@color/pata_primary"
+                        app:icon="@android:drawable/ic_menu_camera"
+                        app:iconTint="@color/pata_primary"
+                        app:strokeColor="@color/pata_primary" />
+
+                    <Button
+                        android:id="@+id/btnQuitarFotoMascota"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Quitar foto"
+                        android:textColor="@color/pata_danger"
+                        android:visibility="gone"
+                        tools:visibility="visible" />
+                </LinearLayout>
+            </LinearLayout>
+
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilNombreMascota"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
@@ -78,7 +139,7 @@
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilEspecieMascota"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -86,17 +147,16 @@
                 android:textColorHint="@color/pata_text_hint"
                 app:boxStrokeColor="@color/pata_primary"
                 app:errorEnabled="true"
-                app:helperText="Ej. Perro, Gato, Conejo, Ave"
+                app:helperText="Elige una opción del menú"
                 app:helperTextTextColor="@color/pata_text_hint"
                 app:hintTextColor="@color/pata_primary">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etEspecieMascota"
+                <!-- Menú desplegable: Perro, Gato, Ave, Conejo, Pez, Otro (ver Mascota.ESPECIES_FORMULARIO) -->
+                <AutoCompleteTextView
+                    android:id="@+id/actvEspecieMascota"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:imeOptions="actionNext"
-                    android:inputType="textCapWords"
-                    android:maxLines="1"
+                    android:inputType="none"
                     android:textColor="@color/pata_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
 
