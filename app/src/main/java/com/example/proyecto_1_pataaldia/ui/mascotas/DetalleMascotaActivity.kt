@@ -13,8 +13,12 @@ import com.example.proyecto_1_pataaldia.R
 import com.example.proyecto_1_pataaldia.data.DatabaseHelper
 import com.example.proyecto_1_pataaldia.models.Mascota
 import com.example.proyecto_1_pataaldia.utils.aplicarInsetsSistema
+import com.example.proyecto_1_pataaldia.utils.EXTRA_MENSAJE_MASCOTA
 import com.example.proyecto_1_pataaldia.utils.borrarFotoMascota
+import com.example.proyecto_1_pataaldia.utils.formatearPesoMascota
 import com.example.proyecto_1_pataaldia.utils.mostrarFotoMascota
+import com.example.proyecto_1_pataaldia.utils.mostrarMensajePendiente
+import com.google.android.material.snackbar.Snackbar
 
 /**
  * Pantalla de Detalle de una Mascota.
@@ -25,6 +29,7 @@ import com.example.proyecto_1_pataaldia.utils.mostrarFotoMascota
 class DetalleMascotaActivity : AppCompatActivity() {
 
     private lateinit var dbHelper: DatabaseHelper
+    private lateinit var vistaRaiz: View
     private lateinit var ivDetalleFoto: ImageView
     private lateinit var tvDetalleId: TextView
     private lateinit var tvDetalleNombre: TextView
@@ -42,7 +47,8 @@ class DetalleMascotaActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_detalle_mascota)
-        findViewById<View>(R.id.detalleMascotaRoot).aplicarInsetsSistema()
+        vistaRaiz = findViewById(R.id.detalleMascotaRoot)
+        vistaRaiz.aplicarInsetsSistema()
 
         // Inicialización de base de datos y vistas
         dbHelper = DatabaseHelper(this)
@@ -85,6 +91,19 @@ class DetalleMascotaActivity : AppCompatActivity() {
 
         // Carga inicial de datos
         cargarDetalleMascota()
+
+        // Mensaje de confirmación (solo la primera vez, no al girar la pantalla).
+        if (savedInstanceState == null) mostrarMensajePendiente(vistaRaiz)
+    }
+
+    /**
+     * Se llama cuando EditarMascotaActivity regresa a este detalle (que ya estaba abierto)
+     * con el mensaje "Cambios guardados": se muestra en un Snackbar.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        mostrarMensajePendiente(vistaRaiz)
     }
 
     /**
@@ -123,13 +142,14 @@ class DetalleMascotaActivity : AppCompatActivity() {
         tvDetalleNombre.text = mascota.nombre
         tvDetalleEspecie.text = mascota.especie
         tvDetalleEdad.text = "${mascota.edad} años"
-        tvDetallePeso.text = "${mascota.peso} kg"
+        val peso = formatearPesoMascota(mascota.peso)
+        tvDetallePeso.text = if (peso.isEmpty()) "No registrado" else "$peso kg"
         tvDetalleNotas.text = if (mascota.notas.isNotBlank()) mascota.notas else "Sin notas registradas."
     }
 
     /**
      * Lanza un AlertDialog de confirmación para prevenir eliminaciones accidentales.
-     * Si el usuario acepta, elimina el registro en SQLite, muestra un Toast e inmoviliza/cierra la vista.
+     * Si el usuario acepta, elimina el registro y su foto, y regresa al listado con un Snackbar de confirmación.
      */
     private fun mostrarDialogoConfirmacionEliminar() {
         val nombreMostrar = mascotaActual?.nombre ?: "esta mascota"
@@ -146,20 +166,11 @@ class DetalleMascotaActivity : AppCompatActivity() {
                 if (filasEliminadas > 0) {
                     // También se borra la foto del almacenamiento interno para no dejar archivos sin usar.
                     borrarFotoMascota(mascotaActual?.fotoUri)
-                    Toast.makeText(
-                        this,
-                        "Mascota eliminada correctamente.",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    finish() // Cierra la vista y regresa al listado actualizado
+                    volverAlListado("Mascota «${nombreMostrar}» eliminada correctamente.")
                 } else {
                     btnEliminarMascota.isEnabled = true
                     btnEditarMascota.isEnabled = true
-                    Toast.makeText(
-                        this,
-                        "Error: No se pudo eliminar el registro.",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    Snackbar.make(vistaRaiz, "No se pudo eliminar la mascota. Intenta de nuevo.", Snackbar.LENGTH_LONG).show()
                 }
             }
             .setNegativeButton("Cancelar") { dialog, _ ->
@@ -167,6 +178,15 @@ class DetalleMascotaActivity : AppCompatActivity() {
             }
             .setCancelable(true)
             .show()
+    }
+
+    /** Regresa al listado (cerrando este detalle) y le envía el mensaje para el Snackbar. */
+    private fun volverAlListado(mensaje: String) {
+        val intent = Intent(this, MascotasActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        intent.putExtra(EXTRA_MENSAJE_MASCOTA, mensaje)
+        startActivity(intent)
+        finish()
     }
 
     override fun onDestroy() {

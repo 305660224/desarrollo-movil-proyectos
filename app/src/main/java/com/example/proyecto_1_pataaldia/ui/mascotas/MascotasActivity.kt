@@ -17,6 +17,7 @@ import com.example.proyecto_1_pataaldia.data.DatabaseHelper
 import com.example.proyecto_1_pataaldia.models.Mascota
 import com.example.proyecto_1_pataaldia.utils.NavUtils
 import com.example.proyecto_1_pataaldia.utils.aplicarInsetsSistema
+import com.example.proyecto_1_pataaldia.utils.mostrarMensajePendiente
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.TextInputEditText
@@ -30,6 +31,8 @@ import com.google.android.material.textfield.TextInputEditText
 class MascotasActivity : AppCompatActivity() {
 
     private lateinit var dbHelper: DatabaseHelper
+    private lateinit var vistaRaiz: View
+    private lateinit var btnIrAgregarMascota: Button
     private lateinit var adapter: MascotaAdapter
     private lateinit var rvMascotas: RecyclerView
     private lateinit var tvResumen: TextView
@@ -43,7 +46,8 @@ class MascotasActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_mascotas)
         NavUtils.setup(this, R.id.nav_mascotas)
-        findViewById<View>(R.id.mascotasRoot).aplicarInsetsSistema()
+        vistaRaiz = findViewById(R.id.mascotasRoot)
+        vistaRaiz.aplicarInsetsSistema()
 
         dbHelper = DatabaseHelper(this)
         rvMascotas = findViewById(R.id.rvMascotas)
@@ -85,9 +89,23 @@ class MascotasActivity : AppCompatActivity() {
         btnLimpiarFiltros.setOnClickListener { limpiarFiltros() }
 
         // Botón para abrir el formulario de registro de nueva mascota
-        findViewById<Button>(R.id.btnIrAgregarMascota).setOnClickListener {
+        btnIrAgregarMascota = findViewById(R.id.btnIrAgregarMascota)
+        btnIrAgregarMascota.setOnClickListener {
             startActivity(Intent(this, AgregarMascotaActivity::class.java))
         }
+
+        // Si se llegó aquí después de guardar o eliminar (desde Inicio, por ejemplo), se muestra el mensaje.
+        if (savedInstanceState == null) mostrarMensajePendiente(vistaRaiz, btnIrAgregarMascota)
+    }
+
+    /**
+     * Se llama cuando Agregar o Detalle regresan a este listado (que ya estaba abierto)
+     * con un mensaje de confirmación ("Mascota registrada", "Mascota eliminada"): se muestra en un Snackbar.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        mostrarMensajePendiente(vistaRaiz, btnIrAgregarMascota)
     }
 
     /**

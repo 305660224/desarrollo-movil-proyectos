@@ -1,24 +1,27 @@
 package com.example.proyecto_1_pataaldia.ui.mascotas
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.AutoCompleteTextView
 import android.widget.Button
 import android.widget.ImageView
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.proyecto_1_pataaldia.R
 import com.example.proyecto_1_pataaldia.data.DatabaseHelper
 import com.example.proyecto_1_pataaldia.models.Mascota
 import com.example.proyecto_1_pataaldia.utils.aplicarInsetsSistema
+import com.example.proyecto_1_pataaldia.utils.EXTRA_MENSAJE_MASCOTA
 import com.example.proyecto_1_pataaldia.utils.configurarSelectorEspecie
 import com.example.proyecto_1_pataaldia.utils.limpiarErrorAlEscribir
+import com.example.proyecto_1_pataaldia.utils.validarFormularioMascota
+import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 
 /**
  * Actividad con el formulario para registrar una nueva mascota en SQLite.
- * Incluye validaciones estrictas de campos obligatorios (Nombre, Especie y Edad),
+ * Incluye validaciones de campos obligatorios y numéricos positivos (ver validarFormularioMascota),
  * menú desplegable de especie y foto opcional tomada con la cámara (Hardware 1).
  */
 class AgregarMascotaActivity : AppCompatActivity() {
@@ -27,6 +30,7 @@ class AgregarMascotaActivity : AppCompatActivity() {
     private val capturaFoto = CapturaFotoMascota(this)
 
     private lateinit var dbHelper: DatabaseHelper
+    private lateinit var vistaRaiz: View
     private lateinit var tilNombreMascota: TextInputLayout
     private lateinit var tilEspecieMascota: TextInputLayout
     private lateinit var tilEdadMascota: TextInputLayout
@@ -42,7 +46,7 @@ class AgregarMascotaActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_agregar_mascota)
-        val vistaRaiz = findViewById<View>(R.id.agregarMascotaRoot)
+        vistaRaiz = findViewById(R.id.agregarMascotaRoot)
         vistaRaiz.aplicarInsetsSistema()
 
         // Inicialización del helper de base de datos y componentes del formulario
@@ -87,86 +91,50 @@ class AgregarMascotaActivity : AppCompatActivity() {
     }
 
     /**
-     * Captura los datos ingresados, valida los campos obligatorios e inserta el registro en SQLite.
+     * Valida el formulario y, si todo está bien, inserta la mascota (con la ruta de su foto) en SQLite.
+     * Al terminar regresa al listado, donde se muestra el Snackbar de confirmación.
      */
     private fun guardarMascota() {
-        val nombre = etNombreMascota.text.toString().trim()
-        val especie = actvEspecieMascota.text.toString().trim()
-        val edadStr = etEdadMascota.text.toString().trim()
-        val pesoStr = etPesoMascota.text.toString().trim()
-        val notas = etNotasMascota.text.toString().trim()
-
-        var valido = true
-
-        if (nombre.isEmpty()) {
-            tilNombreMascota.error = "El nombre de la mascota es obligatorio"
-            valido = false
-        } else {
-            tilNombreMascota.error = null
+        val datos = validarFormularioMascota(
+            tilNombre = tilNombreMascota,
+            tilEspecie = tilEspecieMascota,
+            tilEdad = tilEdadMascota,
+            tilPeso = tilPesoMascota
+        )
+        if (datos == null) {
+            Snackbar.make(vistaRaiz, "Revisa los campos marcados en rojo.", Snackbar.LENGTH_SHORT).show()
+            return
         }
-
-        if (especie.isEmpty()) {
-            tilEspecieMascota.error = "Elige la especie en el menú"
-            valido = false
-        } else {
-            tilEspecieMascota.error = null
-        }
-
-        val edad = edadStr.toIntOrNull()
-        if (edadStr.isEmpty()) {
-            tilEdadMascota.error = "La edad es obligatoria"
-            valido = false
-        } else if (edad == null || edad < 0) {
-            tilEdadMascota.error = "Ingresa una edad válida en años"
-            valido = false
-        } else {
-            tilEdadMascota.error = null
-        }
-
-        val peso = if (pesoStr.isEmpty()) {
-            tilPesoMascota.error = null
-            0.0
-        } else {
-            val pesoConvertido = pesoStr.toDoubleOrNull()
-            if (pesoConvertido == null || pesoConvertido < 0.0) {
-                tilPesoMascota.error = "Ingresa un peso válido en kilogramos"
-                valido = false
-                0.0
-            } else {
-                tilPesoMascota.error = null
-                pesoConvertido
-            }
-        }
-
-        if (!valido || edad == null) return
 
         // Creación del objeto Mascota
         val nuevaMascota = Mascota(
-            nombre = nombre,
-            especie = especie,
-            edad = edad,
-            peso = peso,
-            notas = notas,
+            nombre = datos.nombre,
+            especie = datos.especie,
+            edad = datos.edad,
+            peso = datos.peso,
+            notas = etNotasMascota.text.toString().trim(),
             fotoUri = capturaFoto.rutaActual // ruta del archivo en filesDir (o null si no tiene foto)
         )
 
         // Inserción en SQLite a través de DatabaseHelper
-        val exito = dbHelper.insertarMascota(nuevaMascota)
-        if (exito) {
+        if (dbHelper.insertarMascota(nuevaMascota)) {
             capturaFoto.confirmarGuardado()
-            Toast.makeText(
-                this,
-                "Mascota registrada exitosamente.",
-                Toast.LENGTH_SHORT
-            ).show()
-            finish() // Cierra la actividad y regresa al listado
+            volverAlListado("Mascota «${datos.nombre}» registrada correctamente.")
         } else {
-            Toast.makeText(
-                this,
-                "Error al guardar la mascota en la base de datos.",
-                Toast.LENGTH_SHORT
-            ).show()
+            Snackbar.make(vistaRaiz, "No se pudo guardar la mascota. Intenta de nuevo.", Snackbar.LENGTH_LONG).show()
         }
+    }
+
+    /**
+     * Regresa al listado de mascotas enviándole el mensaje para el Snackbar.
+     * CLEAR_TOP + SINGLE_TOP reutiliza el listado si ya estaba abierto (y lo recarga en onResume).
+     */
+    private fun volverAlListado(mensaje: String) {
+        val intent = Intent(this, MascotasActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        intent.putExtra(EXTRA_MENSAJE_MASCOTA, mensaje)
+        startActivity(intent)
+        finish()
     }
 
     // Guarda qué foto se tomó, por si la pantalla se recrea (girar el teléfono, cámara abierta, etc.).
