@@ -58,7 +58,7 @@ class CitaAdapter(
 
             val estado = estadoDeCita(cita.fechaHora)
             tvEstado.text = estado.etiqueta
-            tvEstado.setTextColor(estado.color)
+            tvEstado.setTextColor(ContextCompat.getColor(itemView.context, estado.color))
 
             tvCategoria.text = cita.categoria
             tvCategoria.background.mutate().setTint(colorCategoria(cita.categoria))
@@ -73,7 +73,7 @@ class CitaAdapter(
             val color = when (categoria) {
                 Cita.CATEGORIA_VACUNACION -> R.color.pata_primary
                 Cita.CATEGORIA_EMERGENCIA -> R.color.pata_danger
-                else -> R.color.vacunas_main
+                else -> R.color.pata_primary_dark
             }
             return ContextCompat.getColor(itemView.context, color)
         }

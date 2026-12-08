@@ -6,6 +6,7 @@ import com.example.proyecto_1_pataaldia.data.DatabaseHelper
 import com.example.proyecto_1_pataaldia.models.Cita
 import com.example.proyecto_1_pataaldia.utils.NavUtils
 import com.example.proyecto_1_pataaldia.utils.aplicarInsetsSistema
+import com.example.proyecto_1_pataaldia.utils.mostrarSnackbar
 import com.example.proyecto_1_pataaldia.utils.citaYaPaso
 import android.content.Intent
 import android.os.Bundle
@@ -19,7 +20,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
-import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 
 /**
@@ -112,7 +112,7 @@ class CitasActivity : AppCompatActivity() {
     }
 
     private fun mostrarMensaje(mensaje: String) {
-        Snackbar.make(findViewById(R.id.citasRoot), mensaje, Snackbar.LENGTH_LONG).show()
+        mostrarSnackbar(mensaje)
     }
 
     /**

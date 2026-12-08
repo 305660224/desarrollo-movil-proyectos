@@ -8,6 +8,7 @@ import com.example.proyecto_1_pataaldia.utils.coordenadasParaMostrar
 import com.example.proyecto_1_pataaldia.utils.estadoDeCita
 import com.example.proyecto_1_pataaldia.utils.fechaCitaParaMostrar
 import com.example.proyecto_1_pataaldia.utils.horaCitaParaMostrar
+import com.example.proyecto_1_pataaldia.utils.mostrarSnackbar
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -21,7 +22,7 @@ import java.util.Locale
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.snackbar.Snackbar
+import androidx.core.content.ContextCompat
 
 /** Pantalla de detalle de una cita, con opciones para editarla, cancelarla y regresar a la agenda. */
 class DetalleCitaActivity : AppCompatActivity() {
@@ -44,7 +45,7 @@ class DetalleCitaActivity : AppCompatActivity() {
         ActivityResultContracts.StartActivityForResult()
     ) { resultado ->
         resultado.data?.getStringExtra(Cita.EXTRA_MENSAJE)?.let {
-            Snackbar.make(findViewById(R.id.detalleCitaRoot), it, Snackbar.LENGTH_LONG).show()
+            mostrarSnackbar(it)
         }
     }
 
@@ -97,7 +98,7 @@ class DetalleCitaActivity : AppCompatActivity() {
 
         val estado = estadoDeCita(cita.fechaHora)
         tvEstado.text = estado.etiqueta
-        tvEstado.setTextColor(estado.color)
+        tvEstado.setTextColor(ContextCompat.getColor(this, estado.color))
 
         tvCategoria.text = cita.categoria
         // Coordenadas guardadas en SQLite (obtenidas con el GPS al agendar o editar la cita).
@@ -111,7 +112,7 @@ class DetalleCitaActivity : AppCompatActivity() {
         val lat = cita.latitud
         val lon = cita.longitud
         if (lat == null || lon == null) {
-            Snackbar.make(findViewById(R.id.detalleCitaRoot), "Esta cita no tiene ubicación guardada", Snackbar.LENGTH_LONG).show()
+            mostrarSnackbar("Esta cita no tiene ubicación guardada")
             return
         }
         val uri = Uri.parse(
@@ -120,12 +121,10 @@ class DetalleCitaActivity : AppCompatActivity() {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, uri))
         } catch (e: ActivityNotFoundException) {
-            Snackbar.make(
-                findViewById(R.id.detalleCitaRoot),
+            mostrarSnackbar(
                 "No hay una app de mapas instalada. Coordenadas: " +
-                    String.format(Locale.US, "%.6f, %.6f", lat, lon),
-                Snackbar.LENGTH_LONG
-            ).show()
+                    String.format(Locale.US, "%.6f, %.6f", lat, lon)
+            )
         }
     }
 
@@ -151,7 +150,7 @@ class DetalleCitaActivity : AppCompatActivity() {
             setResult(Activity.RESULT_OK, Intent().putExtra(Cita.EXTRA_MENSAJE, "Cita cancelada correctamente"))
             finish() // Regresa a la agenda, que se recarga en onResume().
         } else {
-            Snackbar.make(findViewById(R.id.detalleCitaRoot), "No se pudo cancelar la cita", Snackbar.LENGTH_LONG).show()
+            mostrarSnackbar("No se pudo cancelar la cita")
         }
     }
 

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Valores para el teléfono en horizontal: hay menos alto, así que se reducen logos, títulos y espacios -->
+<resources>
+    <dimen name="espacio_pantalla">12dp</dimen>
+    <dimen name="espacio_tarjeta">12dp</dimen>
+    <dimen name="espacio_entre_tarjetas">12dp</dimen>
+    <dimen name="espacio_entre_botones">0dp</dimen>
+
+    <dimen name="ancho_max_contenido">900dp</dimen>
+
+    <dimen name="icono_modulo">24dp</dimen>
+    <dimen name="logo_inicio">36dp</dimen>
+    <dimen name="logo_splash">96dp</dimen>
+
+    <dimen name="texto_titulo_app">22sp</dimen>
+    <dimen name="texto_titulo_pantalla">20sp</dimen>
+    <dimen name="texto_titulo_modulo">16sp</dimen>
+    <dimen name="texto_splash_nombre">30sp</dimen>
+</resources>

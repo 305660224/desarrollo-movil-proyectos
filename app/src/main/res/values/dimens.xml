@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Módulo Mascotas: tamaño de la foto en miniatura de cada tarjeta del listado. -->
+    <dimen name="mascota_miniatura">64dp</dimen>
+
+    <!-- Foto en los formularios de Agregar y Editar mascota. -->
+    <dimen name="mascota_foto_formulario">96dp</dimen>
+
+    <!-- Alto de la foto en el detalle (expediente) de la mascota. -->
+    <dimen name="mascota_foto_detalle">220dp</dimen>
+
+    <!-- ===== Arquitectura visual global (valores para teléfono en vertical) ===== -->
+    <!-- Espaciados -->
+    <dimen name="espacio_pantalla">20dp</dimen>
+    <dimen name="espacio_tarjeta">16dp</dimen>
+    <dimen name="espacio_entre_tarjetas">16dp</dimen>
+    <dimen name="espacio_chico">8dp</dimen>
+    <dimen name="espacio_medio">12dp</dimen>
+    <dimen name="espacio_entre_botones">8dp</dimen>
+
+    <!-- Ancho máximo del contenido: en pantallas anchas (horizontal o tablet) no se estira de borde a borde -->
+    <dimen name="ancho_max_contenido">560dp</dimen>
+
+    <!-- Íconos -->
+    <dimen name="icono_modulo">28dp</dimen>
+    <dimen name="logo_inicio">76dp</dimen>
+    <dimen name="logo_splash">120dp</dimen>
+
+    <!-- Tipografía -->
+    <dimen name="texto_titulo_app">30sp</dimen>
+    <dimen name="texto_titulo_pantalla">24sp</dimen>
+    <dimen name="texto_titulo_modulo">18sp</dimen>
+    <dimen name="texto_splash_nombre">36sp</dimen>
+    <dimen name="texto_splash_eslogan">16sp</dimen>
+
+    <!-- Botones: alto mínimo táctil recomendado por Material Design -->
+    <dimen name="boton_alto_min">48dp</dimen>
+</resources>

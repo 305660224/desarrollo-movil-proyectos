@@ -1,33 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Paleta PataAlDía (identidad principal / mascotas) -->
+    <!-- Paleta global PataAlDía (modo claro). La versión oscura está en values-night/colors.xml -->
     <color name="pata_primary">#2E7D32</color>
     <color name="pata_primary_dark">#1B5E20</color>
     <color name="pata_primary_light">#E8F5E9</color>
     <color name="pata_secondary">#43A047</color>
     <color name="pata_subtitle">#388E3C</color>
+    <!-- Texto que va encima de un botón o etiqueta con fondo pata_primary -->
+    <color name="pata_on_primary">#FFFFFF</color>
 
     <!-- Superficies y tipografía -->
     <color name="pata_background">#FAFAFA</color>
+    <color name="pata_surface">#FFFFFF</color>
     <color name="pata_text_primary">#212121</color>
     <color name="pata_text_secondary">#555555</color>
     <color name="pata_text_hint">#757575</color>
 
+    <!-- Roles extra de Material 3 (chips, campos, diálogos, Snackbar) en tonos neutros verdosos -->
+    <color name="pata_surface_variant">#E3EBE3</color>
+    <color name="pata_outline">#717C71</color>
+    <color name="pata_outline_variant">#C4CCC4</color>
+    <color name="pata_surface_container_lowest">#FFFFFF</color>
+    <color name="pata_surface_container_low">#F6F8F6</color>
+    <color name="pata_surface_container">#F0F3F0</color>
+    <color name="pata_surface_container_high">#EAEEEA</color>
+    <color name="pata_surface_container_highest">#E4E9E4</color>
+    <color name="pata_surface_inverse">#2E322E</color>
+    <color name="pata_on_surface_inverse">#EFF2EF</color>
+    <color name="pata_primary_inverse">#81C784</color>
+
+    <!--
+        Borde de los campos de texto cuando NO tienen el foco. Los formularios definen boxStrokeColor
+        con un solo color (el del foco) y Material usa entonces un negro semitransparente fijo para el
+        borde normal, que en modo oscuro no se ve. Aquí se reemplaza por el color de contorno de la paleta.
+    -->
+    <color name="mtrl_textinput_default_box_stroke_color" tools:override="true">@color/pata_outline</color>
+    <color name="mtrl_textinput_hovered_box_stroke_color" tools:override="true">@color/pata_text_primary</color>
+
     <!-- Acciones destructivas (Eliminar / Cancelar cita) -->
     <color name="pata_danger">#C62828</color>
+    <color name="pata_on_danger">#FFFFFF</color>
 
-    <!-- Acentos por módulo: Vacunas -->
-    <color name="vacunas_dark">#0D47A1</color>
-    <color name="vacunas_main">#1565C0</color>
-    <color name="vacunas_secondary">#1E88E5</color>
-    <color name="vacunas_light">#E3F2FD</color>
+    <!-- Estado "Hoy" de una cita (aviso) -->
+    <color name="pata_aviso">#E65100</color>
 
-    <!-- Acentos por módulo: Citas -->
-    <color name="citas_dark">#E65100</color>
-    <color name="citas_main">#EF6C00</color>
-    <color name="citas_secondary">#FB8C00</color>
-    <color name="citas_light">#FFF3E0</color>
+    <!--
+        Homologación entre pantallas: Vacunas y Citas usan la misma paleta verde que Mascotas.
+        Se conservan estos nombres para que los layouts de cada módulo sigan funcionando
+        sin cambios, pero todos apuntan a la paleta global.
+    -->
+    <color name="vacunas_dark">@color/pata_primary_dark</color>
+    <color name="vacunas_main">@color/pata_primary</color>
+    <color name="vacunas_secondary">@color/pata_secondary</color>
+    <color name="vacunas_light">@color/pata_primary_light</color>
+
+    <color name="citas_dark">@color/pata_primary_dark</color>
+    <color name="citas_main">@color/pata_primary</color>
+    <color name="citas_secondary">@color/pata_secondary</color>
+    <color name="citas_light">@color/pata_primary_light</color>
 </resources>

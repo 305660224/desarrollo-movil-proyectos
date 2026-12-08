@@ -11,6 +11,7 @@ import com.example.proyecto_1_pataaldia.utils.citaYaPaso
 import com.example.proyecto_1_pataaldia.utils.configurarSelectorFechaCita
 import com.example.proyecto_1_pataaldia.utils.configurarSelectorHoraCita
 import com.example.proyecto_1_pataaldia.utils.limpiarErrorAlEscribir
+import com.example.proyecto_1_pataaldia.utils.mostrarSnackbar
 import com.example.proyecto_1_pataaldia.utils.mostrarHorarioOcupado
 import com.example.proyecto_1_pataaldia.utils.sugerirHorarioLibre
 import com.example.proyecto_1_pataaldia.utils.unirFechaHoraCita
@@ -25,7 +26,6 @@ import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -174,10 +174,6 @@ class EditarCitaActivity : AppCompatActivity() {
         } else {
             mostrarSnackbar("No se pudo actualizar la cita")
         }
-    }
-
-    private fun mostrarSnackbar(mensaje: String) {
-        Snackbar.make(findViewById(R.id.editarCitaRoot), mensaje, Snackbar.LENGTH_LONG).show()
     }
 
     override fun onDestroy() {

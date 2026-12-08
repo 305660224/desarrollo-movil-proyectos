@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.NumberPicker
+import androidx.annotation.ColorRes
 import androidx.appcompat.app.AlertDialog
 import com.example.proyecto_1_pataaldia.R
 import com.example.proyecto_1_pataaldia.data.DatabaseHelper
@@ -71,10 +72,11 @@ fun horaCitaParaMostrar(fechaHora: String): String =
 // ---------------------------------------------------------------------------------------------
 
 /** Estado de una cita según su fecha y hora respecto al momento actual. */
-enum class EstadoCita(val etiqueta: String, val color: Int) {
-    HOY("Hoy", 0xFFE65100.toInt()),
-    PROXIMA("Próxima", 0xFF2E7D32.toInt()),
-    PASADA("Pasada", 0xFF616161.toInt())
+enum class EstadoCita(val etiqueta: String, @param:ColorRes val color: Int) {
+    // Colores de la paleta global (colors.xml), así también cambian en modo oscuro
+    HOY("Hoy", R.color.pata_aviso),
+    PROXIMA("Próxima", R.color.pata_primary),
+    PASADA("Pasada", R.color.pata_text_secondary)
 }
 
 /** Calcula si la cita es hoy, más adelante o si ya pasó. */

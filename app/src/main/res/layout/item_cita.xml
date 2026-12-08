@@ -71,7 +71,7 @@
             android:paddingTop="2dp"
             android:paddingEnd="10dp"
             android:paddingBottom="2dp"
-            android:textColor="@color/white"
+            android:textColor="@color/pata_on_primary"
             android:textSize="12sp"
             android:textStyle="bold"
             tools:text="Control" />

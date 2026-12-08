@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Colores para el modo oscuro del sistema. Solo se redefinen los colores base de la paleta;
+    los de cada módulo (vacunas_*, citas_*) apuntan a estos, así que también se adaptan solos.
+-->
+<resources>
+    <!-- Verdes más claros para que se lean bien sobre fondos oscuros -->
+    <color name="pata_primary">#81C784</color>
+    <color name="pata_primary_dark">#A5D6A7</color>
+    <color name="pata_primary_light">#1E3A22</color>
+    <color name="pata_secondary">#66BB6A</color>
+    <color name="pata_subtitle">#A5D6A7</color>
+    <color name="pata_on_primary">#0F2A12</color>
+
+    <!-- Superficies y tipografía -->
+    <color name="pata_background">#121412</color>
+    <color name="pata_surface">#1C211D</color>
+    <color name="pata_text_primary">#E8ECE8</color>
+    <color name="pata_text_secondary">#B8C2B8</color>
+    <color name="pata_text_hint">#8E998E</color>
+
+    <!-- Roles extra de Material 3 (chips, campos, diálogos, Snackbar) -->
+    <color name="pata_surface_variant">#2A322B</color>
+    <color name="pata_outline">#8E998E</color>
+    <color name="pata_outline_variant">#3F4A40</color>
+    <color name="pata_surface_container_lowest">#0E110E</color>
+    <color name="pata_surface_container_low">#1A1E1A</color>
+    <color name="pata_surface_container">#1E231E</color>
+    <color name="pata_surface_container_high">#282E29</color>
+    <color name="pata_surface_container_highest">#333A33</color>
+    <color name="pata_surface_inverse">#E2E6E2</color>
+    <color name="pata_on_surface_inverse">#2E322E</color>
+    <color name="pata_primary_inverse">#2E7D32</color>
+
+    <!-- Acciones destructivas y avisos -->
+    <color name="pata_danger">#EF9A9A</color>
+    <color name="pata_on_danger">#4A0D0D</color>
+    <color name="pata_aviso">#FFB74D</color>
+</resources>

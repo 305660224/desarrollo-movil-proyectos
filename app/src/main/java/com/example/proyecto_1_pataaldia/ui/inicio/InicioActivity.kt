@@ -1,6 +1,5 @@
 package com.example.proyecto_1_pataaldia.ui.inicio
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -18,6 +17,8 @@ import com.example.proyecto_1_pataaldia.utils.aplicarInsetsSistema
 /**
  * Menú principal: descripción de la app y accesos directos (ver/agregar) a los módulos Mascotas, Vacunas y Citas.
  * Incluye la barra de navegación inferior (ver [NavUtils]).
+ * Tiene dos diseños: layout/activity_inicio.xml (vertical) y layout-land/activity_inicio.xml (horizontal),
+ * con los mismos ids, por eso este código sirve para los dos.
  */
 class InicioActivity : AppCompatActivity() {
 
@@ -25,7 +26,7 @@ class InicioActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_inicio)
         NavUtils.setup(this, R.id.nav_inicio)
-        findViewById<View>(R.id.inicioRoot).aplicarInsetsSistema()
+        findViewById<View>(R.id.inicioRoot).aplicarInsetsSistema(incluirTeclado = false)
 
         val btnVerMascotas = findViewById<Button>(R.id.btnVerMascotas)
         val btnAgregarMascota = findViewById<Button>(R.id.btnAgregarMascota)
@@ -34,37 +35,33 @@ class InicioActivity : AppCompatActivity() {
         val btnVerCitas = findViewById<Button>(R.id.btnVerCitas)
         val btnAgregarCita = findViewById<Button>(R.id.btnAgregarCita)
 
+        // Se abre con NavUtils.abrirPantalla para no crear pantallas repetidas con un doble toque
+
         // Módulo Mascotas
         btnVerMascotas.setOnClickListener {
-            val intent = Intent(this, MascotasActivity::class.java)
-            startActivity(intent)
+            NavUtils.abrirPantalla(this, MascotasActivity::class.java)
         }
 
         btnAgregarMascota.setOnClickListener {
-            val intent = Intent(this, AgregarMascotaActivity::class.java)
-            startActivity(intent)
+            NavUtils.abrirPantalla(this, AgregarMascotaActivity::class.java)
         }
 
         // Módulo Vacunas
         btnVerVacunas.setOnClickListener {
-            val intent = Intent(this, VacunasActivity::class.java)
-            startActivity(intent)
+            NavUtils.abrirPantalla(this, VacunasActivity::class.java)
         }
 
         btnAgregarVacuna.setOnClickListener {
-            val intent = Intent(this, AgregarVacunaActivity::class.java)
-            startActivity(intent)
+            NavUtils.abrirPantalla(this, AgregarVacunaActivity::class.java)
         }
 
         // Módulo Citas (Agenda)
         btnVerCitas.setOnClickListener {
-            val intent = Intent(this, CitasActivity::class.java)
-            startActivity(intent)
+            NavUtils.abrirPantalla(this, CitasActivity::class.java)
         }
 
         btnAgregarCita.setOnClickListener {
-            val intent = Intent(this, AgregarCitaActivity::class.java)
-            startActivity(intent)
+            NavUtils.abrirPantalla(this, AgregarCitaActivity::class.java)
         }
     }
 }

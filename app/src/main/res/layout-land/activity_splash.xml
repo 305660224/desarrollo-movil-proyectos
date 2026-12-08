@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Splash en horizontal: como hay poco alto, el logo va a la izquierda y el nombre con el
+    eslogan a la derecha, todo centrado con una cadena horizontal "packed".
+-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/splashRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/pata_primary_light"
+    android:padding="@dimen/espacio_pantalla"
+    tools:context=".ui.inicio.SplashActivity">
+
+    <ImageView
+        android:id="@+id/ivSplashLogo"
+        android:layout_width="@dimen/logo_splash"
+        android:layout_height="@dimen/logo_splash"
+        android:contentDescription="Logo PataAlDía"
+        android:src="@drawable/ic_paw"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/llSplashTextos"
+        app:layout_constraintHorizontal_chainStyle="packed"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="@color/pata_primary" />
+
+    <LinearLayout
+        android:id="@+id/llSplashTextos"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/espacio_pantalla"
+        android:orientation="vertical"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/ivSplashLogo"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/tvSplashAppName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="PataAlDía"
+            android:textColor="@color/pata_primary_dark"
+            android:textSize="@dimen/texto_splash_nombre"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvSplashSubtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_chico"
+            android:text="Control y cuidado integral para tus mascotas"
+            android:textColor="@color/pata_subtitle"
+            android:textSize="@dimen/texto_splash_eslogan" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

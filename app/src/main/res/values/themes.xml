@@ -1,12 +1,42 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Base.Theme.Proyecto_1PataAlDia" parent="Theme.Material3.Light.NoActionBar">
+    <!-- DayNight: el tema cambia solo cuando el sistema activa el modo oscuro (values-night) -->
+    <style name="Base.Theme.Proyecto_1PataAlDia" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/pata_primary</item>
-        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorOnPrimary">@color/pata_on_primary</item>
         <item name="colorPrimaryContainer">@color/pata_primary_light</item>
         <item name="colorOnPrimaryContainer">@color/pata_primary_dark</item>
         <item name="colorSecondary">@color/pata_secondary</item>
+        <item name="colorOnSecondary">@color/pata_on_primary</item>
+        <item name="colorError">@color/pata_danger</item>
+        <item name="colorOnError">@color/pata_on_danger</item>
         <item name="android:colorBackground">@color/pata_background</item>
-        <item name="android:statusBarColor">@color/pata_primary_dark</item>
+        <item name="colorOnBackground">@color/pata_text_primary</item>
+        <item name="colorSurface">@color/pata_surface</item>
+        <item name="colorOnSurface">@color/pata_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/pata_text_secondary</item>
+        <!-- Resto de roles de Material 3 con la paleta verde (si no, Material usa su morado por defecto en chips, diálogos, etc.) -->
+        <item name="colorSecondaryContainer">@color/pata_primary_light</item>
+        <item name="colorOnSecondaryContainer">@color/pata_primary_dark</item>
+        <item name="colorTertiary">@color/pata_secondary</item>
+        <item name="colorOnTertiary">@color/pata_on_primary</item>
+        <item name="colorTertiaryContainer">@color/pata_primary_light</item>
+        <item name="colorOnTertiaryContainer">@color/pata_primary_dark</item>
+        <item name="colorSurfaceVariant">@color/pata_surface_variant</item>
+        <item name="colorOutline">@color/pata_outline</item>
+        <item name="colorOutlineVariant">@color/pata_outline_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/pata_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/pata_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/pata_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/pata_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/pata_surface_container_highest</item>
+        <item name="colorSurfaceInverse">@color/pata_surface_inverse</item>
+        <item name="colorOnSurfaceInverse">@color/pata_on_surface_inverse</item>
+        <item name="colorPrimaryInverse">@color/pata_primary_inverse</item>
+        <item name="android:statusBarColor">@color/pata_background</item>
+        <item name="android:navigationBarColor">@color/pata_surface</item>
+        <!-- Íconos oscuros en las barras del sistema (fondo claro) -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
     </style>
 
     <style name="Theme.Proyecto_1PataAlDia" parent="Base.Theme.Proyecto_1PataAlDia" />
@@ -22,7 +52,7 @@
         <item name="android:paddingBottom">12dp</item>
         <item name="android:textSize">15sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/white</item>
+        <item name="android:textColor">@color/pata_on_primary</item>
         <item name="cornerRadius">12dp</item>
     </style>
 
@@ -37,12 +67,12 @@
 
     <style name="Widget.PataAlDia.Button.Danger" parent="Widget.PataAlDia.Button.Primary">
         <item name="backgroundTint">@color/pata_danger</item>
-        <item name="android:textColor">@color/white</item>
+        <item name="android:textColor">@color/pata_on_danger</item>
     </style>
 
     <!-- Tipografía reutilizable -->
     <style name="Widget.PataAlDia.Title" parent="Widget.AppCompat.TextView">
-        <item name="android:textSize">24sp</item>
+        <item name="android:textSize">@dimen/texto_titulo_pantalla</item>
         <item name="android:textStyle">bold</item>
     </style>
 
