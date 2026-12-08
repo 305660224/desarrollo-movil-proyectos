@@ -10,6 +10,7 @@ import android.util.Log
 import com.example.proyecto_1_pataaldia.models.Cita
 import com.example.proyecto_1_pataaldia.models.Mascota
 import com.example.proyecto_1_pataaldia.models.Vacuna
+import java.util.Locale
 
 class DatabaseHelper(context: Context) : SQLiteOpenHelper(
     context,
@@ -100,6 +101,8 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
 
     // CRUD Mascotas
 
+    private val tagMascotas = "DatabaseHelper.Mascotas"
+
     /**
      * a) Inserta un nuevo registro de mascota en la tabla Mascotas.
      * @param mascota Objeto Mascota con los datos a registrar.
@@ -126,7 +129,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
 
     /**
      * b) Obtiene todos los registros de mascotas almacenados en la base de datos.
-     * @return Lista de objetos Mascota para poblar el ListView.
+     * @return Lista de objetos Mascota (las más recientes primero).
      */
     fun obtenerMascotas(): List<Mascota> {
         val listaMascotas = mutableListOf<Mascota>()
@@ -135,29 +138,84 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
 
         if (cursor.moveToFirst()) {
             do {
-                val id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_MASCOTA_ID))
-                val nombre = cursor.getString(cursor.getColumnIndexOrThrow(COL_MASCOTA_NOMBRE))
-                val especie = cursor.getString(cursor.getColumnIndexOrThrow(COL_MASCOTA_ESPECIE))
-                val edad = cursor.getInt(cursor.getColumnIndexOrThrow(COL_MASCOTA_EDAD))
-                val peso = cursor.getDouble(cursor.getColumnIndexOrThrow(COL_MASCOTA_PESO))
-                val notas = cursor.getString(cursor.getColumnIndexOrThrow(COL_MASCOTA_NOTAS)) ?: ""
-                val idxFoto = cursor.getColumnIndexOrThrow(COL_MASCOTA_FOTO_URI)
-                val fotoUri = if (cursor.isNull(idxFoto)) null else cursor.getString(idxFoto)
-
-                val mascota = Mascota(
-                    id = id,
-                    nombre = nombre,
-                    especie = especie,
-                    edad = edad,
-                    peso = peso,
-                    notas = notas,
-                    fotoUri = fotoUri
-                )
-                listaMascotas.add(mascota)
+                listaMascotas.add(cursor.aMascota())
             } while (cursor.moveToNext())
         }
         cursor.close()
         db.close()
+        return listaMascotas
+    }
+
+    /**
+     * b.2) Consulta combinada: aplica AL MISMO TIEMPO la búsqueda por nombre y el filtro por categoría (especie).
+     *
+     * - Nombre: búsqueda parcial con LIKE e insensible a mayúsculas/minúsculas
+     *   ("to" encuentra a "Toby" y a "Pinto"). Si [textoBusqueda] está vacío, no filtra por nombre.
+     * - Categoría: "Todas" no filtra; "Perro", "Gato" o "Ave" filtran por esa especie;
+     *   "Otro" agrupa todas las especies que no son Perro, Gato ni Ave (conejo, pez, reptil, etc.).
+     *   La especie se compara sin importar mayúsculas ni espacios al inicio o al final.
+     *
+     * Los valores del usuario se pasan como argumentos (?) y no pegados al SQL, para evitar inyección SQL.
+     *
+     * @param textoBusqueda texto escrito en el buscador.
+     * @param categoria categoría elegida en el selector (ver [Mascota.CATEGORIAS]).
+     * @return Lista de mascotas que cumplen ambos criterios (las más recientes primero).
+     */
+    fun obtenerMascotasFiltradas(textoBusqueda: String, categoria: String): List<Mascota> {
+        val listaMascotas = mutableListOf<Mascota>()
+        val condiciones = mutableListOf<String>()
+        val argumentos = mutableListOf<String>()
+
+        // 1. Búsqueda por nombre (LIKE). Se escapan % y _ para que se busquen como texto normal.
+        val textoLimpio = textoBusqueda.trim()
+        if (textoLimpio.isNotEmpty()) {
+            val textoEscapado = textoLimpio.lowercase(Locale.getDefault())
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+            condiciones.add("LOWER($COL_MASCOTA_NOMBRE) LIKE ? ESCAPE '\\'")
+            argumentos.add("%$textoEscapado%")
+        }
+
+        // 2. Filtro por categoría (especie).
+        val especieColumna = "LOWER(TRIM($COL_MASCOTA_ESPECIE))"
+        when {
+            categoria.isBlank() || categoria == Mascota.CATEGORIA_TODAS -> Unit // sin filtro
+
+            categoria == Mascota.CATEGORIA_OTRO -> {
+                // Todas las especies que NO son las principales: NOT IN (?, ?, ?)
+                val marcadores = Mascota.ESPECIES_PRINCIPALES.joinToString(", ") { "?" }
+                condiciones.add("$especieColumna NOT IN ($marcadores)")
+                Mascota.ESPECIES_PRINCIPALES.forEach { argumentos.add(it.lowercase(Locale.getDefault())) }
+            }
+
+            else -> {
+                condiciones.add("$especieColumna = ?")
+                argumentos.add(categoria.trim().lowercase(Locale.getDefault()))
+            }
+        }
+
+        // 3. Se unen las condiciones con AND para que ambos filtros trabajen juntos.
+        val selection = if (condiciones.isEmpty()) null else condiciones.joinToString(" AND ")
+        val selectionArgs = if (argumentos.isEmpty()) null else argumentos.toTypedArray()
+
+        try {
+            readableDatabase.query(
+                TABLE_MASCOTAS,
+                null,
+                selection,
+                selectionArgs,
+                null,
+                null,
+                "$COL_MASCOTA_ID DESC"
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    listaMascotas.add(cursor.aMascota())
+                }
+            }
+        } catch (e: SQLException) {
+            Log.e(tagMascotas, "Error al consultar las mascotas filtradas", e)
+        }
         return listaMascotas
     }
 
@@ -180,24 +238,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
 
         var mascota: Mascota? = null
         if (cursor.moveToFirst()) {
-            val mascotaId = cursor.getInt(cursor.getColumnIndexOrThrow(COL_MASCOTA_ID))
-            val nombre = cursor.getString(cursor.getColumnIndexOrThrow(COL_MASCOTA_NOMBRE))
-            val especie = cursor.getString(cursor.getColumnIndexOrThrow(COL_MASCOTA_ESPECIE))
-            val edad = cursor.getInt(cursor.getColumnIndexOrThrow(COL_MASCOTA_EDAD))
-            val peso = cursor.getDouble(cursor.getColumnIndexOrThrow(COL_MASCOTA_PESO))
-            val notas = cursor.getString(cursor.getColumnIndexOrThrow(COL_MASCOTA_NOTAS)) ?: ""
-            val idxFoto = cursor.getColumnIndexOrThrow(COL_MASCOTA_FOTO_URI)
-            val fotoUri = if (cursor.isNull(idxFoto)) null else cursor.getString(idxFoto)
-
-            mascota = Mascota(
-                id = mascotaId,
-                nombre = nombre,
-                especie = especie,
-                edad = edad,
-                peso = peso,
-                notas = notas,
-                fotoUri = fotoUri
-            )
+            mascota = cursor.aMascota()
         }
         cursor.close()
         db.close()
@@ -247,6 +288,23 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
         )
         db.close()
         return filasEliminadas
+    }
+
+    /**
+     * Convierte la fila actual del cursor en un objeto Mascota (incluida la ruta de la foto).
+     * Lo usan todas las consultas de mascotas para no repetir el mismo código.
+     */
+    private fun Cursor.aMascota(): Mascota {
+        val idxFoto = getColumnIndexOrThrow(COL_MASCOTA_FOTO_URI)
+        return Mascota(
+            id = getInt(getColumnIndexOrThrow(COL_MASCOTA_ID)),
+            nombre = getString(getColumnIndexOrThrow(COL_MASCOTA_NOMBRE)),
+            especie = getString(getColumnIndexOrThrow(COL_MASCOTA_ESPECIE)),
+            edad = getInt(getColumnIndexOrThrow(COL_MASCOTA_EDAD)),
+            peso = getDouble(getColumnIndexOrThrow(COL_MASCOTA_PESO)),
+            notas = getString(getColumnIndexOrThrow(COL_MASCOTA_NOTAS)) ?: "",
+            fotoUri = if (isNull(idxFoto)) null else getString(idxFoto)
+        )
     }
 
     // CRUD Vacunas
