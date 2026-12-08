@@ -377,6 +377,44 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(
         return citas
     }
 
+    /**
+     * READ (búsqueda combinada): citas cuyo motivo O veterinaria contienen [texto]
+     * Y que pertenecen a [categoria] (o a cualquiera si es [Cita.FILTRO_TODAS]).
+     * Ambos filtros se aplican a la vez en una sola consulta SQL, ordenada por fecha y hora.
+     */
+    fun buscarCitas(texto: String, categoria: String): List<Cita> {
+        val citas = mutableListOf<Cita>()
+        val where = StringBuilder("1 = 1")
+        val args = mutableListOf<String>()
+
+        val busqueda = texto.trim()
+        if (busqueda.isNotEmpty()) {
+            // Se escapan % y _ para que se busquen como texto normal.
+            val patron = "%" + busqueda.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+            where.append(" AND ($COL_CITA_MOTIVO LIKE ? ESCAPE '\\' OR $COL_CITA_VETERINARIA LIKE ? ESCAPE '\\')")
+            args.add(patron)
+            args.add(patron)
+        }
+        if (categoria != Cita.FILTRO_TODAS) {
+            where.append(" AND $COL_CITA_CATEGORIA = ?")
+            args.add(categoria)
+        }
+
+        try {
+            readableDatabase.query(
+                TABLE_CITAS, null, where.toString(), args.toTypedArray(),
+                null, null, "$COL_CITA_FECHA_HORA ASC"
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    citas.add(cursor.aCita())
+                }
+            }
+        } catch (e: SQLException) {
+            Log.e(tagCitas, "Error en la búsqueda combinada de citas", e)
+        }
+        return citas
+    }
+
     /** READ (detalle): devuelve la cita con ese id, o null si no existe o hubo un error. */
     fun obtenerCitaPorId(id: Int): Cita? {
         return try {

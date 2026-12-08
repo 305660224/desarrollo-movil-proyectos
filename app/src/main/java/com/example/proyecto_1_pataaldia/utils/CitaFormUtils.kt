@@ -4,11 +4,14 @@ import android.app.DatePickerDialog
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.NumberPicker
 import androidx.appcompat.app.AlertDialog
 import com.example.proyecto_1_pataaldia.R
 import com.example.proyecto_1_pataaldia.data.DatabaseHelper
+import com.example.proyecto_1_pataaldia.models.Cita
+import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputLayout
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -279,4 +282,15 @@ fun Context.mostrarHorarioOcupado(
             .setNegativeButton("Elegir otro", null)
     }
     dialogo.show()
+}
+
+// ---------------------------------------------------------------------------------------------
+// Categoría de la cita (Control, Vacunación, Emergencia)
+// ---------------------------------------------------------------------------------------------
+
+/** Llena el menú desplegable de categorías y deja seleccionada [seleccionada]. */
+fun MaterialAutoCompleteTextView.configurarCategoriaCita(seleccionada: String = Cita.CATEGORIA_CONTROL) {
+    setAdapter(ArrayAdapter(context, android.R.layout.simple_list_item_1, Cita.CATEGORIAS))
+    // El segundo parámetro en false evita que se filtre la lista al poner el texto.
+    setText(if (seleccionada in Cita.CATEGORIAS) seleccionada else Cita.CATEGORIA_CONTROL, false)
 }

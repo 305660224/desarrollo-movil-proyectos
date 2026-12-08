@@ -48,26 +48,93 @@
             android:layout_height="wrap_content"
             android:text="Citas veterinarias de tus mascotas. Toca una cita para ver su detalle." />
 
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilBuscarCitas"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:hint="Buscar por motivo o clínica"
+            android:textColorHint="@color/pata_text_hint"
+            app:boxStrokeColor="@color/citas_main"
+            app:endIconMode="clear_text"
+            app:hintTextColor="@color/citas_main"
+            app:startIconDrawable="@android:drawable/ic_menu_search">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etBuscarCitas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:textColor="@color/pata_text_primary" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipsCategoria"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipTodas"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Todas" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipControl"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Control" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipVacunacion"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Vacunación" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipEmergencia"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Emergencia" />
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+
         <TextView
             android:id="@+id/tvResumenCitas"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="16dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="12dp"
             android:textColor="@color/citas_dark"
             android:textSize="14sp"
             android:textStyle="bold"
             tools:text="Tienes 2 citas próximas." />
 
-        <ListView
-            android:id="@+id/lvCitas"
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvCitas"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
             android:clipToPadding="false"
-            android:divider="@android:color/transparent"
-            android:dividerHeight="12dp"
-            android:scrollbars="none" />
+            android:scrollbars="none"
+            tools:listitem="@layout/item_cita" />
 
         <TextView
             android:id="@+id/tvCitasVacio"

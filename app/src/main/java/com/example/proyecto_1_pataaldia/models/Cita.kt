@@ -19,12 +19,28 @@ data class Cita(
     val motivo: String,
     val fechaHora: String,
     val veterinaria: String,
-    val categoria: String = "Control",
+    val categoria: String = CATEGORIA_CONTROL,
     val latitud: Double? = null,
     val longitud: Double? = null
 ) {
+    /** True si la cita tiene coordenadas GPS guardadas. */
+    val tieneUbicacion: Boolean get() = latitud != null && longitud != null
+
     companion object {
         /** Clave del extra de Intent con el id de la cita seleccionada. */
         const val EXTRA_ID = "extra_cita_id"
+
+        /** Clave del extra de Intent con un mensaje a mostrar en un Snackbar en la agenda. */
+        const val EXTRA_MENSAJE = "extra_mensaje"
+
+        const val CATEGORIA_CONTROL = "Control"
+        const val CATEGORIA_VACUNACION = "Vacunación"
+        const val CATEGORIA_EMERGENCIA = "Emergencia"
+
+        /** Opción del filtro que no restringe por categoría (no se guarda en la base de datos). */
+        const val FILTRO_TODAS = "Todas"
+
+        /** Categorías que se pueden asignar a una cita. */
+        val CATEGORIAS = listOf(CATEGORIA_CONTROL, CATEGORIA_VACUNACION, CATEGORIA_EMERGENCIA)
     }
 }

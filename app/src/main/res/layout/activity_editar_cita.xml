@@ -97,6 +97,26 @@
                     android:textColor="@color/pata_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilCategoriaCita"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="Categoría"
+                android:textColorHint="@color/pata_text_hint"
+                app:boxStrokeColor="@color/citas_main"
+                app:errorEnabled="true"
+                app:hintTextColor="@color/citas_main">
+
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                    android:id="@+id/actvCategoriaCita"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="none"
+                    android:textColor="@color/pata_text_primary" />
+            </com.google.android.material.textfield.TextInputLayout>
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -154,6 +174,33 @@
                         android:textColor="@color/pata_text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
+
+            <TextView
+                style="@style/Widget.PataAlDia.DetailLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Ubicación de la clínica (GPS)"
+                android:textColor="@color/citas_main" />
+
+            <TextView
+                android:id="@+id/tvCoordenadasCita"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Sin ubicación guardada"
+                android:textColor="@color/pata_text_secondary"
+                android:textSize="15sp" />
+
+            <Button
+                android:id="@+id/btnObtenerUbicacion"
+                style="@style/Widget.PataAlDia.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Obtener ubicación de clínica"
+                android:textColor="@color/citas_main"
+                app:strokeColor="@color/citas_main" />
 
             <Button
                 android:id="@+id/btnGuardarCambiosCita"

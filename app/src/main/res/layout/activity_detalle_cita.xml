@@ -141,6 +141,22 @@
                     style="@style/Widget.PataAlDia.DetailLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:text="Categoría"
+                    android:textColor="@color/citas_main" />
+
+                <TextView
+                    android:id="@+id/tvDetalleCitaCategoria"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:textColor="@color/pata_text_primary"
+                    android:textSize="16sp"
+                    tools:text="Control" />
+
+                <TextView
+                    style="@style/Widget.PataAlDia.DetailLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:text="Estado"
                     android:textColor="@color/citas_main" />
 
@@ -151,7 +167,33 @@
                     android:textSize="16sp"
                     android:textStyle="bold"
                     tools:text="Próxima" />
+
+                <TextView
+                    style="@style/Widget.PataAlDia.DetailLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Ubicación de la clínica"
+                    android:textColor="@color/citas_main" />
+
+                <TextView
+                    android:id="@+id/tvDetalleCitaCoordenadas"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/pata_text_primary"
+                    android:textSize="16sp"
+                    tools:text="Latitud: 10.467000\nLongitud: -84.967000" />
             </LinearLayout>
+
+            <Button
+                android:id="@+id/btnVerUbicacion"
+                style="@style/Widget.PataAlDia.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Ver ubicación de clínica"
+                android:textColor="@color/citas_main"
+                app:strokeColor="@color/citas_main" />
 
             <!-- Bloque estandarizado de 3 botones -->
             <Button
@@ -159,7 +201,7 @@
                 style="@style/Widget.PataAlDia.Button.Primary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="8dp"
                 android:backgroundTint="@color/citas_main"
                 android:text="Editar" />
 

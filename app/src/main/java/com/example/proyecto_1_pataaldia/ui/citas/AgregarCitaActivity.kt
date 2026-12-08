@@ -1,15 +1,12 @@
 package com.example.proyecto_1_pataaldia.ui.citas
 
-import android.content.Intent
-import android.os.Bundle
-import android.view.View
-import android.widget.Button
-import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import com.example.proyecto_1_pataaldia.R
 import com.example.proyecto_1_pataaldia.data.DatabaseHelper
 import com.example.proyecto_1_pataaldia.models.Cita
+import com.example.proyecto_1_pataaldia.utils.UbicacionClinica
 import com.example.proyecto_1_pataaldia.utils.aplicarInsetsSistema
+import com.example.proyecto_1_pataaldia.utils.coordenadasParaMostrar
+import com.example.proyecto_1_pataaldia.utils.configurarCategoriaCita
 import com.example.proyecto_1_pataaldia.utils.citaYaPaso
 import com.example.proyecto_1_pataaldia.utils.configurarSelectorFechaCita
 import com.example.proyecto_1_pataaldia.utils.configurarSelectorHoraCita
@@ -18,6 +15,14 @@ import com.example.proyecto_1_pataaldia.utils.mostrarHorarioOcupado
 import com.example.proyecto_1_pataaldia.utils.sugerirHorarioLibre
 import com.example.proyecto_1_pataaldia.utils.unirFechaHoraCita
 import com.example.proyecto_1_pataaldia.utils.validarCamposCita
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import android.widget.Button
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 
@@ -33,6 +38,14 @@ class AgregarCitaActivity : AppCompatActivity() {
     private lateinit var etVeterinaria: TextInputEditText
     private lateinit var etFecha: TextInputEditText
     private lateinit var etHora: TextInputEditText
+    private lateinit var actvCategoria: MaterialAutoCompleteTextView
+    private lateinit var tvCoordenadas: TextView
+    private lateinit var btnUbicacion: Button
+    private lateinit var ubicacionClinica: UbicacionClinica
+
+    /** Coordenadas obtenidas con el GPS (null mientras no se obtenga ninguna). */
+    private var latitud: Double? = null
+    private var longitud: Double? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,6 +63,27 @@ class AgregarCitaActivity : AppCompatActivity() {
         etFecha = findViewById(R.id.etFechaCita)
         etHora = findViewById(R.id.etHoraCita)
 
+        actvCategoria = findViewById(R.id.actvCategoriaCita)
+        tvCoordenadas = findViewById(R.id.tvCoordenadasCita)
+        btnUbicacion = findViewById(R.id.btnObtenerUbicacion)
+        actvCategoria.configurarCategoriaCita()
+
+        // Hardware 2: GPS. Pide permisos, revisa que la ubicación esté activa y lee latitud/longitud reales.
+        ubicacionClinica = UbicacionClinica(
+            activity = this,
+            anchor = findViewById(R.id.agregarCitaRoot),
+            onBuscando = { buscando ->
+                btnUbicacion.isEnabled = !buscando
+                btnUbicacion.text = if (buscando) "Buscando ubicación..." else "Obtener ubicación de clínica"
+            },
+            onUbicacion = { lat, lon ->
+                latitud = lat
+                longitud = lon
+                tvCoordenadas.text = coordenadasParaMostrar(lat, lon)
+            }
+        )
+        btnUbicacion.setOnClickListener { ubicacionClinica.solicitar() }
+
         etFecha.configurarSelectorFechaCita()
         etHora.configurarSelectorHoraCita()
         tilMotivo.limpiarErrorAlEscribir()
@@ -63,7 +97,10 @@ class AgregarCitaActivity : AppCompatActivity() {
 
     /** Valida el formulario, inserta la cita en SQLite, muestra un Toast y regresa al listado. */
     private fun guardarCita() {
-        if (!validarCamposCita(tilMotivo, tilVeterinaria, tilFecha, tilHora)) return
+        if (!validarCamposCita(tilMotivo, tilVeterinaria, tilFecha, tilHora)) {
+            mostrarSnackbar("Completa los campos obligatorios marcados en rojo")
+            return
+        }
 
         val fechaHora = unirFechaHoraCita(
             etFecha.text.toString().trim(),
@@ -71,12 +108,14 @@ class AgregarCitaActivity : AppCompatActivity() {
         )
         if (fechaHora == null) {
             tilFecha.error = "La fecha o la hora no son válidas"
+            mostrarSnackbar("La fecha o la hora no son válidas")
             return
         }
 
         // Una cita nueva debe quedar en el futuro.
         if (citaYaPaso(fechaHora)) {
             tilHora.error = "La cita debe ser en una fecha y hora futura"
+            mostrarSnackbar("La cita debe ser en una fecha y hora futura")
             return
         }
 
@@ -89,27 +128,36 @@ class AgregarCitaActivity : AppCompatActivity() {
         val cita = Cita(
             motivo = etMotivo.text.toString().trim(),
             fechaHora = fechaHora,
-            veterinaria = etVeterinaria.text.toString().trim()
+            veterinaria = etVeterinaria.text.toString().trim(),
+            categoria = actvCategoria.text.toString().ifBlank { Cita.CATEGORIA_CONTROL },
+            latitud = latitud,
+            longitud = longitud
         )
 
         if (dbHelper.insertarCita(cita) == -1L) {
-            Toast.makeText(this, "No se pudo guardar la cita. Intenta de nuevo.", Toast.LENGTH_LONG).show()
+            mostrarSnackbar("No se pudo guardar la cita. Intenta de nuevo.")
             return
         }
 
-        Toast.makeText(this, "Cita agendada correctamente", Toast.LENGTH_SHORT).show()
-        volverAlListado()
+        // El Snackbar de éxito se muestra en la agenda, porque esta pantalla se cierra.
+        volverAlListado("Cita agendada correctamente")
     }
 
     /** Regresa al listado (reutiliza la instancia existente si ya está en la pila y la recarga en onResume). */
-    private fun volverAlListado() {
+    private fun volverAlListado(mensaje: String) {
         val intent = Intent(this, CitasActivity::class.java)
+        intent.putExtra(Cita.EXTRA_MENSAJE, mensaje)
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         startActivity(intent)
         finish()
     }
 
+    private fun mostrarSnackbar(mensaje: String) {
+        Snackbar.make(findViewById(R.id.agregarCitaRoot), mensaje, Snackbar.LENGTH_LONG).show()
+    }
+
     override fun onDestroy() {
+        ubicacionClinica.liberar()
         dbHelper.close()
         super.onDestroy()
     }
